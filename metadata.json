@@ -1,0 +1,6 @@
+{
+  "name": "AREA 21",
+  "description": "AREA 21 — Luxury dining, table booking, and take-away ordering in Tamil, Sinhala, and English.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

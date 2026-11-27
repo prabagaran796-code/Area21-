@@ -1,0 +1,438 @@
+{
+  "entities": {
+    "LocalizedText": {
+      "title": "LocalizedText",
+      "description": "Multilingual text map supporting English, Tamil, and Sinhala scripts.",
+      "type": "object",
+      "properties": {
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "English text"
+        },
+        "ta": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Tamil script text"
+        },
+        "si": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Sinhala script text"
+        }
+      },
+      "required": ["en", "ta", "si"]
+    },
+    "Dish": {
+      "title": "Dish",
+      "description": "A main menu dish or snack item offered by AREA 21 with LKR pricing.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique dish identifier"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["main", "snacks"],
+          "maxLength": 16,
+          "description": "Menu section category"
+        },
+        "badge": {
+          "type": "string",
+          "enum": ["chefs_pick", "popular"],
+          "maxLength": 20,
+          "description": "Optional highlight badge"
+        },
+        "name": {
+          "type": "object",
+          "$ref": "#/entities/LocalizedText",
+          "description": "Dish name in en/ta/si"
+        },
+        "description": {
+          "type": "object",
+          "$ref": "#/entities/LocalizedText",
+          "description": "Dish description in en/ta/si"
+        },
+        "price": {
+          "type": "number",
+          "description": "Price in Sri Lankan Rupees (LKR)"
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Dish image path or HTTPS URL"
+        },
+        "soldOut": {
+          "type": "boolean",
+          "description": "Whether the item is currently sold out"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": ["id", "category", "name", "description", "price", "image", "soldOut", "createdAt", "updatedAt"]
+    },
+    "TableItem": {
+      "title": "TableItem",
+      "description": "A restaurant dining table with seat count and live occupancy status.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique table identifier"
+        },
+        "number": {
+          "type": "integer",
+          "description": "Display table number"
+        },
+        "seats": {
+          "type": "integer",
+          "description": "Seating capacity"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["free", "occupied"],
+          "maxLength": 16,
+          "description": "Live occupancy status"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": ["id", "number", "seats", "status", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Full customer order record including optional Take Away contact PII, readable only by Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unguessable unique order identifier"
+        },
+        "dishId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced dish ID"
+        },
+        "dishName": {
+          "type": "object",
+          "$ref": "#/entities/LocalizedText",
+          "description": "Snapshot of ordered dish name"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Order quantity (1..50)"
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Dish unit price in LKR"
+        },
+        "addOns": {
+          "type": "array",
+          "description": "Selected quick add-ons (max 10)"
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "Total order price in LKR"
+        },
+        "tasteTags": {
+          "type": "array",
+          "description": "Selected taste tag IDs (max 5)"
+        },
+        "tasteNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Custom Mention your taste note"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["table", "takeaway"],
+          "maxLength": 16,
+          "description": "Dine-in table or Take Away"
+        },
+        "tableId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Booked table ID for For Table orders"
+        },
+        "tableNumber": {
+          "type": "integer",
+          "description": "Booked table number"
+        },
+        "tableSeats": {
+          "type": "integer",
+          "description": "Booked table seat capacity"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Take Away customer name (PII)"
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Take Away customer phone number (PII)"
+        },
+        "pickupNote": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Take Away pickup time or note"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "preparing", "ready", "completed"],
+          "maxLength": 16,
+          "description": "Kitchen fulfillment status"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "dishId",
+        "dishName",
+        "quantity",
+        "unitPrice",
+        "addOns",
+        "totalPrice",
+        "tasteTags",
+        "tasteNote",
+        "orderType",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderStatusPublic": {
+      "title": "OrderStatusPublic",
+      "description": "PII-free order status projection readable only by exact unguessable orderId or by Admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Matches parent order ID"
+        },
+        "dishId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced dish ID"
+        },
+        "dishName": {
+          "type": "object",
+          "$ref": "#/entities/LocalizedText",
+          "description": "Snapshot of ordered dish name"
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Order quantity (1..50)"
+        },
+        "unitPrice": {
+          "type": "number",
+          "description": "Dish unit price in LKR"
+        },
+        "addOns": {
+          "type": "array",
+          "description": "Selected quick add-ons (max 10)"
+        },
+        "totalPrice": {
+          "type": "number",
+          "description": "Total order price in LKR"
+        },
+        "tasteTags": {
+          "type": "array",
+          "description": "Selected taste tag IDs (max 5)"
+        },
+        "tasteNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Custom Mention your taste note"
+        },
+        "orderType": {
+          "type": "string",
+          "enum": ["table", "takeaway"],
+          "maxLength": 16,
+          "description": "Dine-in table or Take Away"
+        },
+        "tableId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Booked table ID"
+        },
+        "tableNumber": {
+          "type": "integer",
+          "description": "Booked table number"
+        },
+        "tableSeats": {
+          "type": "integer",
+          "description": "Booked table seat capacity"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "preparing", "ready", "completed"],
+          "maxLength": 16,
+          "description": "Kitchen fulfillment status"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "id",
+        "dishId",
+        "dishName",
+        "quantity",
+        "unitPrice",
+        "addOns",
+        "totalPrice",
+        "tasteTags",
+        "tasteNote",
+        "orderType",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TasteComment": {
+      "title": "TasteComment",
+      "description": "Customer taste review or feedback linked to a menu dish.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique comment identifier"
+        },
+        "dishId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced dish ID"
+        },
+        "author": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Display name or empty for Guest"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Taste feedback message"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["id", "dishId", "author", "text", "createdAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized restaurant admin user document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 150,
+          "description": "Verified owner email address"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/dishes/{dishId}": {
+      "schema": { "$ref": "#/entities/Dish" },
+      "description": "Publicly readable restaurant menu and snacks items; editable only by Admin."
+    },
+    "/tables/{tableId}": {
+      "schema": { "$ref": "#/entities/TableItem" },
+      "description": "Live table seating and occupancy state; customers can transition a free table to occupied atomically when booking, Admin manages all fields."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Full orders including Take Away PII; strictly readable, listable, updatable, and deletable only by Admin."
+    },
+    "/order_statuses/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderStatusPublic" },
+      "description": "PII-free live order status projection; customers can get only their own known unguessable orderId, while list/update/delete are strictly Admin-only."
+    },
+    "/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/TasteComment" },
+      "description": "Dish taste feedback comments readable by all and creatable when linked to an existing dish."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    }
+  }
+}
