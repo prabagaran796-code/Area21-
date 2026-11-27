@@ -1,9 +1,9 @@
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
-import 'src/hooks/usePWAInstall';
-import App from 'src/App.tsx';
-import {  src/components/ErrorBoundary } from './components/ErrorBoundary.tsx';
-import 'src/index.css';
+import './hooks/usePWAInstall';
+import App from './App.tsx';
+import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import './index.css';
 
 registerSW({ immediate: true });
 
