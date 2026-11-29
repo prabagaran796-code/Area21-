@@ -686,9 +686,14 @@ export default function App() {
                 <div className="flex items-center gap-2 shrink-0">
                   {catalogPending && (
                     <button
+                      type="button"                   {catalogPending && (
+                    <button
                       type="button"
                       disabled={seedingBusy}
                       onClick={handleManualSeed}
                       className="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60"
                     >
-                      {seedingBusy ? '...' : t.admin.
+                      {seedingBusy ? '...' : t.admin.seedCatalog}
+                    </button>
+                  )}
+                      
