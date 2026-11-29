@@ -14,15 +14,15 @@ import {
   TableItem,
   TasteComment,
   TasteTagId,
-} from './types';
-import { TRANSLATIONS } from './i18n';
+} from '../types';
+import { TRANSLATIONS } from '../i18n';
 import {
   INITIAL_COMMENTS,
   INITIAL_DISHES,
   INITIAL_TABLES,
-} from './data/initialData';
-import { playLuxuryChime } from './utils/sound';
-import { auth, googleProvider } from './firebase';
+} from '../initialData';
+import { playLuxuryChime } from '../sound';
+import { auth, googleProvider } from '../firebase';
 import {
   addCommentInFirestore,
   deleteDishInFirestore,
@@ -40,14 +40,17 @@ import {
   updateOrderStatusInFirestore,
   updateTableStatusInFirestore,
   verifyAdminPermission,
-} from './services/firestoreService';
-import { Header } from './components/Header';
-import { BottomNav } from './components/BottomNav';
-import { HomeTab } from './components/HomeTab';
-import { MenuTab } from './components/MenuTab';
-import { OrderModal } from './components/OrderModal';
-import { OrdersTab } from './components/OrdersTab';
-import { CommentsTab } from './components/CommentsTab';
+} from '../firestoreService';
+import { Header } from '../Header';
+import { BottomNav } from '../BottomNav';
+import { HomeTab } from '../HomeTab';
+import { MenuTab } from '../MenuTab';
+import { OrderModal } from '../OrderModal';
+import { OrdersTab } from '../OrdersTab';
+import { CommentsTab } from '../CommentsTab';
+import { TablesTab } from '../TablesTab';
+import { DishModal, PinModal, TableModal } from '../AdminModals';
+  
 import { TablesTab } from './components/TablesTab';
 import { DishModal, PinModal, TableModal } from './components/AdminModals';
 
