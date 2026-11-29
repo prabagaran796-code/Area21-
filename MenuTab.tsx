@@ -52,17 +52,16 @@ export function MenuTab({
 }: MenuTabProps) {
   const [query, setQuery] = useState('');
 
-  const categoryDishes = dishes.filter((d) => (d.category || 'main') === category);
-
+  const safeDishes = Array.isArray(dishes) ? dishes : [];
+const categoryDishes = safeDishes.filter((d) => (d.category || 'main') === category);
   const filtered = categoryDishes.filter((dish) => {
     const q = query.trim().toLowerCase();
-    if (!q) return true;
-    const allNames = `${dish.name.en} ${dish.name.ta} ${dish.name.si}`.toLowerCase();
-    const allDesc = `${dish.description.en} ${dish.description.ta} ${dish.description.si}`.toLowerCase();
-    return allNames.includes(q) || allDesc.includes(q);
-  });
-
-  const searchPlaceholder =
+  if (!q) return true;
+  const allNames = `${dish.name?.en ?? ''} ${dish.name?.ta ?? ''} ${dish.name?.si ?? ''}`.toLowerCase();
+  const allDesc = `${dish.description?.en ?? ''} ${dish.description?.ta ?? ''} ${dish.description?.si ?? ''}`.toLowerCase();
+  return allNames.includes(q) || allDesc.includes(q);
+});
+ const searchPlaceholder =
     category === 'snacks' ? t.menu.searchSnacksPlaceholder : t.menu.searchPlaceholder;
   const emptyText = category === 'snacks' ? t.menu.noSnacksFound : t.menu.noDishesFound;
   const addLabel =
