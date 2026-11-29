@@ -2,10 +2,12 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
-import {VitePWA} from 'vite-plugin-pwa';
+import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const root = __dirname;
+
   return {
     plugins: [
       react(),
@@ -101,22 +103,41 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          if (error) return;
+          const distDir = path.resolve(root, 'dist');
+          const srcAssets = path.resolve(root, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
           }
         },
       },
     ],
     resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
+      alias: [
+        // Root-level modules are imported from root-level components using
+        // parent-relative paths in existing source files. Resolve those
+        // legacy specifiers to the actual repository-root files.
+        { find: '../types', replacement: path.resolve(root, 'types.ts') },
+        { find: '../i18n', replacement: path.resolve(root, 'i18n.ts') },
+        { find: '../initialData', replacement: path.resolve(root, 'initialData.ts') },
+        { find: '../data/initialData', replacement: path.resolve(root, 'initialData.ts') },
+        { find: '../sound', replacement: path.resolve(root, 'sound.ts') },
+        { find: '../firebase', replacement: path.resolve(root, 'firebase.ts') },
+        { find: '../firestoreService', replacement: path.resolve(root, 'firestoreService.ts') },
+        { find: '../firebase-applet-config.json', replacement: path.resolve(root, 'firebase-applet-config.json') },
+        { find: '../Header', replacement: path.resolve(root, 'Header.tsx') },
+        { find: '../BottomNav', replacement: path.resolve(root, 'BottomNav.tsx') },
+        { find: '../HomeTab', replacement: path.resolve(root, 'HomeTab.tsx') },
+        { find: '../MenuTab', replacement: path.resolve(root, 'MenuTab.tsx') },
+        { find: '../OrderModal', replacement: path.resolve(root, 'OrderModal.tsx') },
+        { find: '../OrdersTab', replacement: path.resolve(root, 'OrdersTab.tsx') },
+        { find: '../CommentsTab', replacement: path.resolve(root, 'CommentsTab.tsx') },
+        { find: '../TablesTab', replacement: path.resolve(root, 'TablesTab.tsx') },
+        { find: '../AdminModals', replacement: path.resolve(root, 'AdminModals.tsx') },
+        { find: '../hooks/usePWAInstall', replacement: path.resolve(root, 'usePWAInstall.ts') },
+        { find: '@', replacement: root },
+      ],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
