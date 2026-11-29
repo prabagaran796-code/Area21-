@@ -639,4 +639,260 @@ export default function App() {
       ? adminOrders.filter((o) => o.status !== 'completed').length
       : 0;
   const hasReadyCustomerOrder = myOrders.some((o) => o.status === 'ready');
-                        
+  return (
+    <div className="min-h-[100dvh] w-full bg-black text-neutral-100 flex flex-col">
+      <Header
+        lang={lang}
+        onChangeLang={setLang}
+        isAdmin={isAdmin}
+        onAdminToggle={handleAdminToggle}
+        t={t}
+      />
+
+      {toastMessage && (
+        <div
+          role="status"
+          className="fixed top-[62px] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-md bg-[#111114] border border-[#FFEA00] rounded-xl px-3.5 py-2.5 shadow-xl flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FFEA00]"
+        >
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-[#FFEA00]" />
+          <span className="truncate">{toastMessage}</span>
+        </div>
+      )}
+
+      <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-3 pb-[74px] space-y-3">
+        {isAdmin && (
+          <section className="bg-[#0D0B04] border border-[#FFD700]/45 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            {isFirebaseAdmin && authUser ? (
+              <>
+                <div className="flex items-center gap-2 min-w-0">
+                  <ShieldCheck className="w-4 h-4 text-[#FFEA00] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#FFEA00] truncate">
+                      {t.admin.cloudConnectedLabel}
+                    </p>
+                    <p className="text-[11px] text-neutral-400 truncate">{authUser.email}</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {catalogPending && (
+                    <button
+                      type="button"
+                      disabled={seedingBusy}
+                      onClick={handleManualSeed}
+                      className="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60"
+                    >
+                      {seedingBusy ? '...' : t.admin.seedCatalog}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleOwnerSignOut}
+                    className="px-2.5 py-1.5 rounded-lg border border-neutral-700 text-neutral-200 hover:border-neutral-500 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>{t.admin.signOut}</span>
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Cloud className="w-4 h-4 text-[#FFEA00] shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#FFEA00] truncate">
+                      {t.admin.cloudRequiredTitle}
+                    </p>
+                    <p className="text-[11px] text-neutral-400 truncate">
+                      {authError || t.admin.cloudRequiredSub}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  disabled={authBusy}
+                  onClick={handleOwnerGoogleSignIn}
+                  className="px-3 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60 self-start sm:self-auto"
+                >
+                  {authBusy ? '...' : t.admin.signInGoogle}
+                </button>
+              </>
+            )}
+          </section>
+        )}
+
+        {catalogPending && (
+          <section className="bg-[#121006] border border-[#FFEA00]/35 rounded-xl p-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#FFEA00] truncate">
+                {t.admin.catalogPendingTitle}
+              </p>
+              <p className="text-[11px] text-neutral-400 truncate">
+                {t.admin.catalogPendingSub}
+              </p>
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'home' && (
+          <HomeTab
+            lang={lang}
+            dishes={dishes}
+            freeTablesCount={freeTables.length}
+            openOrdersCount={openOrdersCount}
+            isAdmin={isAdmin}
+            isCloudCatalogReady={isCloudCatalogReady}
+            onSelectDish={(dish) => setOrderingDish(dish)}
+            onGoToMenu={() => setActiveTab('menu')}
+            onGoToTables={() => handleSelectTab('tables')}
+            onGoToOrders={() => setActiveTab('orders')}
+            t={t}
+          />
+        )}
+
+        {activeTab === 'menu' && (
+          <MenuTab
+            lang={lang}
+            dishes={dishes}
+            isAdmin={isAdmin}
+            isCloudCatalogReady={isCloudCatalogReady}
+            onSelectDish={(dish) => setOrderingDish(dish)}
+            onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))}
+            onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))}
+            onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))}
+            onAddDish={(category) => requireCloudAdmin(() => setAddDishCategory(category))}
+            t={t}
+          />
+        )}
+
+        {activeTab === 'orders' && (
+          <OrdersTab
+            lang={lang}
+            isAdmin={isAdmin && isFirebaseAdmin}
+            adminOrders={adminOrders}
+            myOrders={myOrders}
+            tables={tables}
+            dishes={dishes}
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
+            onUpdateStatus={handleUpdateOrderStatus}
+            onFreeTable={handleFreeTable}
+            onResetSummary={handleResetSummary}
+            onGoToMenu={() => setActiveTab('menu')}
+            t={t}
+          />
+        )}
+
+        {activeTab === 'comments' && (
+          <CommentsTab
+            lang={lang}
+            dishes={dishes}
+            comments={comments}
+            onAddComment={handleAddComment}
+            t={t}
+          />
+        )}
+
+        {activeTab === 'tables' && isAdmin && (
+          <TablesTab
+            lang={lang}
+            tables={tables}
+            isAdmin={isAdmin}
+            onToggleTableStatus={handleToggleTableStatus}
+            onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))}
+            onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))}
+            t={t}
+          />
+        )}
+      </main>
+
+      <BottomNav
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        isAdmin={isAdmin}
+        openOrdersCount={openOrdersCount}
+        hasReadyCustomerOrder={hasReadyCustomerOrder}
+        t={t}
+      />
+
+      {orderingDish && (
+        <OrderModal
+          lang={lang}
+          dish={orderingDish}
+          tables={tables}
+          isCloudCatalogReady={isCloudCatalogReady}
+          onClose={() => setOrderingDish(null)}
+          onConfirm={handleConfirmOrder}
+          t={t}
+        />
+      )}
+
+      {showPinModal && (
+        <PinModal
+          onClose={() => {
+            setShowPinModal(false);
+            setPendingAction(null);
+          }}
+          onUnlock={handleUnlockPin}
+          t={t}
+        />
+      )}
+
+      {(editingDish || addDishCategory) && (
+        <DishModal
+          dish={editingDish}
+          defaultCategory={addDishCategory || 'signature'}
+          onClose={() => {
+            setEditingDish(null);
+            setAddDishCategory(null);
+          }}
+          onSave={handleSaveDish}
+          t={t}
+        />
+      )}
+
+      {(editingTable || showAddTable) && (
+        <TableModal
+          table={editingTable}
+          existingNumbers={tables.map((tbl) => tbl.number)}
+          onClose={() => {
+            setEditingTable(null);
+            setShowAddTable(false);
+          }}
+          onSave={handleSaveTable}
+          t={t}
+        />
+      )}
+
+      {deletingDishId && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-[#121216] border border-red-500/50 rounded-2xl p-4 space-y-4">
+            <div className="flex items-center gap-2.5 text-red-400">
+              <Trash2 className="w-5 h-5 shrink-0" />
+              <h3 className="text-sm font-bold">{t.admin.deleteDishTitle}</h3>
+            </div>
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              {t.admin.deleteDishConfirm}
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeletingDishId(null)}
+                className="px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-neutral-300"
+              >
+                {t.common.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteDishConfirmed}
+                className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold"
+              >
+                {t.common.delete}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+            }
+              
