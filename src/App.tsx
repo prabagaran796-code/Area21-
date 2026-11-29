@@ -16,11 +16,7 @@ import {
   TasteTagId,
 } from '../types';
 import { TRANSLATIONS } from '../i18n';
-import {
-  INITIAL_COMMENTS,
-  INITIAL_DISHES,
-  INITIAL_TABLES,
-} from '../initialData';
+import { INITIAL_COMMENTS, INITIAL_DISHES, INITIAL_TABLES } from '../initialData';
 import { playLuxuryChime } from '../sound';
 import { auth, googleProvider } from '../firebase';
 import {
@@ -50,9 +46,6 @@ import { OrdersTab } from '../OrdersTab';
 import { CommentsTab } from '../CommentsTab';
 import { TablesTab } from '../TablesTab';
 import { DishModal, PinModal, TableModal } from '../AdminModals';
-  
-import { TablesTab } from './components/TablesTab';
-import { DishModal, PinModal, TableModal } from './components/AdminModals';
 
 const STORAGE_KEYS = {
   lang: 'area21_lang_v1',
@@ -84,19 +77,14 @@ export default function App() {
     loadFromStorage<Language>(STORAGE_KEYS.lang, 'en')
   );
   const [activeTab, setActiveTab] = useState<TabId>('home');
-
   const [firestoreDishes, setFirestoreDishes] = useState<Dish[]>([]);
   const [dishesLoaded, setDishesLoaded] = useState(false);
-
   const [firestoreTables, setFirestoreTables] = useState<TableItem[]>([]);
   const [tablesLoaded, setTablesLoaded] = useState(false);
-
   const [firestoreComments, setFirestoreComments] = useState<TasteComment[]>([]);
   const [commentsLoaded, setCommentsLoaded] = useState(false);
-
   const [adminOrders, setAdminOrders] = useState<Order[]>([]);
   const [myOrdersMap, setMyOrdersMap] = useState<Record<string, Order>>({});
-
   const [myOrderIds, setMyOrderIds] = useState<string[]>(() =>
     loadFromStorage<string[]>(STORAGE_KEYS.myOrderIds, [])
   );
@@ -106,7 +94,6 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() =>
     loadFromStorage<boolean>(STORAGE_KEYS.sound, true)
   );
-
   const [isAdmin, setIsAdmin] = useState(false);
   const [authUser, setAuthUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -114,31 +101,23 @@ export default function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [seedingBusy, setSeedingBusy] = useState(false);
-
   const [showPinModal, setShowPinModal] = useState(false);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
-
   const [orderingDish, setOrderingDish] = useState<Dish | null>(null);
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
   const [addDishCategory, setAddDishCategory] = useState<DishCategory | null>(null);
   const [deletingDishId, setDeletingDishId] = useState<string | null>(null);
-
   const [editingTable, setEditingTable] = useState<TableItem | null>(null);
   const [showAddTable, setShowAddTable] = useState(false);
-
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [fatalError, setFatalError] = useState<Error | null>(null);
-
   const soundEnabledRef = useRef(soundEnabled);
   soundEnabledRef.current = soundEnabled;
   const seededAttemptedRef = useRef(false);
   const prevCustomerReadyIdsRef = useRef<Set<string>>(new Set());
-
   const t = TRANSLATIONS[lang];
 
-  if (fatalError) {
-    throw fatalError;
-  }
+  if (fatalError) throw fatalError;
 
   useEffect(() => {
     try {
@@ -196,7 +175,6 @@ export default function App() {
       },
       (err) => setFatalError(err)
     );
-
     const unsubTables = subscribeTables(
       (items) => {
         setFirestoreTables(items);
@@ -204,7 +182,6 @@ export default function App() {
       },
       (err) => setFatalError(err)
     );
-
     const unsubComments = subscribeComments(
       (items) => {
         setFirestoreComments(items);
@@ -212,7 +189,6 @@ export default function App() {
       },
       (err) => setFatalError(err)
     );
-
     return () => {
       unsubDishes();
       unsubTables();
@@ -221,54 +197,32 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!authReady || !isAdmin || !isFirebaseAdmin || !dishesLoaded || !tablesLoaded || !commentsLoaded) {
-      return;
-    }
-    if (firestoreDishes.length > 0 && firestoreTables.length > 0) {
-      return;
-    }
+    if (!authReady || !isAdmin || !isFirebaseAdmin || !dishesLoaded || !tablesLoaded || !commentsLoaded) return;
+    if (firestoreDishes.length > 0 && firestoreTables.length > 0) return;
     if (seededAttemptedRef.current) return;
     seededAttemptedRef.current = true;
-
     setSeedingBusy(true);
-    seedInitialCatalogIfEmpty(
-      firestoreDishes.length,
-      firestoreTables.length,
-      firestoreComments.length
-    )
+    seedInitialCatalogIfEmpty(firestoreDishes.length, firestoreTables.length, firestoreComments.length)
       .catch((err) => {
         seededAttemptedRef.current = false;
         setFatalError(err as Error);
       })
       .finally(() => setSeedingBusy(false));
-  }, [
-    authReady,
-    isAdmin,
-    isFirebaseAdmin,
-    dishesLoaded,
-    tablesLoaded,
-    commentsLoaded,
-    firestoreDishes.length,
-    firestoreTables.length,
-    firestoreComments.length,
-  ]);
+  }, [authReady, isAdmin, isFirebaseAdmin, dishesLoaded, tablesLoaded, commentsLoaded,
+    firestoreDishes.length, firestoreTables.length, firestoreComments.length]);
 
   useEffect(() => {
     if (!authReady || !isAdmin || !isFirebaseAdmin) {
       setAdminOrders([]);
       return;
     }
-
     const unsub = subscribeAdminOrders(
       (items, hasNewOrder) => {
         setAdminOrders(items);
-        if (hasNewOrder && soundEnabledRef.current) {
-          playLuxuryChime();
-        }
+        if (hasNewOrder && soundEnabledRef.current) playLuxuryChime();
       },
       (err) => setFatalError(err)
     );
-
     return () => unsub();
   }, [authReady, isAdmin, isFirebaseAdmin]);
 
@@ -277,7 +231,6 @@ export default function App() {
       setMyOrdersMap({});
       return;
     }
-
     const validIds = myOrderIds.filter((id) => id.length >= 16);
     const unsubs = validIds.map((orderId) =>
       subscribeSingleOrderStatus(
@@ -285,76 +238,44 @@ export default function App() {
         (id, order) => {
           setMyOrdersMap((prev) => {
             const next = { ...prev };
-            if (!order) {
-              delete next[id];
-            } else {
-              next[id] = order;
-            }
+            if (!order) delete next[id];
+            else next[id] = order;
             return next;
           });
-
-          if (order && order.status === 'ready') {
-            if (!prevCustomerReadyIdsRef.current.has(order.id)) {
-              prevCustomerReadyIdsRef.current.add(order.id);
-              if (soundEnabledRef.current) {
-                playLuxuryChime();
-              }
-            }
+          if (order && order.status === 'ready' && !prevCustomerReadyIdsRef.current.has(order.id)) {
+            prevCustomerReadyIdsRef.current.add(order.id);
+            if (soundEnabledRef.current) playLuxuryChime();
           }
         },
-        (err) => {
-          setFatalError(err);
-        }
+        (err) => setFatalError(err)
       )
     );
-
-    return () => {
-      unsubs.forEach((u) => u());
-    };
+    return () => unsubs.forEach((unsubscribe) => unsubscribe());
   }, [myOrderIds]);
-    const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 2800);
-  };
 
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage((prev) => (prev === msg ? null : prev)), 2800);
+  };
   const isCloudCatalogReady = firestoreDishes.length > 0 && firestoreTables.length > 0;
   const catalogPending = dishesLoaded && tablesLoaded && !isCloudCatalogReady;
-
-  const dishes = useMemo(
-    () => (firestoreDishes.length > 0 ? firestoreDishes : INITIAL_DISHES),
-    [firestoreDishes]
-  );
-
-  const tables = useMemo(
-    () => (firestoreTables.length > 0 ? firestoreTables : INITIAL_TABLES),
-    [firestoreTables]
-  );
-
-  const comments = useMemo(
-    () => (firestoreComments.length > 0 ? firestoreComments : INITIAL_COMMENTS),
-    [firestoreComments]
-  );
-
+  const dishes = useMemo(() => firestoreDishes.length > 0 ? firestoreDishes : INITIAL_DISHES, [firestoreDishes]);
+  const tables = useMemo(() => firestoreTables.length > 0 ? firestoreTables : INITIAL_TABLES, [firestoreTables]);
+  const comments = useMemo(() => firestoreComments.length > 0 ? firestoreComments : INITIAL_COMMENTS, [firestoreComments]);
   const myOrders = useMemo(() => {
-    if (isAdmin && isFirebaseAdmin) {
-      return adminOrders.filter((o) => myOrderIds.includes(o.id));
-    }
-    return myOrderIds
-      .map((id) => {
-        const order = myOrdersMap[id];
-        if (!order) return null;
-        const localMeta = myOrderMeta[id];
-        if (!localMeta) return order;
-        return {
-          ...order,
-          customerName: order.customerName || localMeta.customerName,
-          customerPhone: order.customerPhone || localMeta.customerPhone,
-          pickupNote: order.pickupNote || localMeta.pickupNote,
-        };
-      })
-      .filter((item): item is Order => item !== null);
+    if (isAdmin && isFirebaseAdmin) return adminOrders.filter((order) => myOrderIds.includes(order.id));
+    return myOrderIds.map((id) => {
+      const order = myOrdersMap[id];
+      if (!order) return null;
+      const localMeta = myOrderMeta[id];
+      if (!localMeta) return order;
+      return {
+        ...order,
+        customerName: order.customerName || localMeta.customerName,
+        customerPhone: order.customerPhone || localMeta.customerPhone,
+        pickupNote: order.pickupNote || localMeta.pickupNote,
+      };
+    }).filter((item): item is Order => item !== null);
   }, [isAdmin, isFirebaseAdmin, adminOrders, myOrderIds, myOrdersMap, myOrderMeta]);
 
   const requireAdmin = (action?: () => void) => {
@@ -365,86 +286,63 @@ export default function App() {
     setPendingAction(() => action || null);
     setShowPinModal(true);
   };
-
-  const requireCloudAdmin = (action: () => void) => {
-    requireAdmin(() => {
-      if (!isFirebaseAdmin) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        showToast(t.admin.cloudRequiredTitle);
-        return;
-      }
-      action();
-    });
-  };
-
+  const requireCloudAdmin = (action: () => void) => requireAdmin(() => {
+    if (!isFirebaseAdmin) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(t.admin.cloudRequiredTitle);
+      return;
+    }
+    action();
+  });
   const handleAdminToggle = () => {
     if (isAdmin) {
       setIsAdmin(false);
-      if (activeTab === 'tables') {
-        setActiveTab('home');
-      }
+      if (activeTab === 'tables') setActiveTab('home');
       showToast(t.admin.locked);
     } else {
       setPendingAction(null);
       setShowPinModal(true);
     }
   };
-
   const handleUnlockPin = (pin: string): boolean => {
     if (pin !== ADMIN_PIN) return false;
     setIsAdmin(true);
     setShowPinModal(false);
     showToast(t.admin.unlocked);
     if (pendingAction) {
-      const fn = pendingAction;
+      const action = pendingAction;
       setPendingAction(null);
-      fn();
+      action();
     }
     return true;
   };
-
   const handleOwnerGoogleSignIn = async () => {
     if (authBusy) return;
     setAuthBusy(true);
     setAuthError(null);
     try {
-      const cred = await signInWithPopup(auth, googleProvider);
-      const allowed = await verifyAdminPermission(
-        cred.user.uid,
-        cred.user.email,
-        cred.user.emailVerified
-      );
+      const credential = await signInWithPopup(auth, googleProvider);
+      const allowed = await verifyAdminPermission(credential.user.uid, credential.user.email, credential.user.emailVerified);
       setIsFirebaseAdmin(allowed);
-      if (!allowed) {
-        setAuthError(t.admin.notOwnerAccount);
-      } else {
-        showToast(t.admin.cloudConnectedLabel);
-      }
+      if (!allowed) setAuthError(t.admin.notOwnerAccount);
+      else showToast(t.admin.cloudConnectedLabel);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError(msg);
-      }
+      if (!msg.includes('popup-closed-by-user')) setAuthError(msg);
     } finally {
       setAuthBusy(false);
     }
   };
-
   const handleOwnerSignOut = async () => {
     await signOut(auth);
     setIsFirebaseAdmin(false);
     setAuthError(null);
   };
-
   const handleManualSeed = async () => {
     if (!isFirebaseAdmin || seedingBusy) return;
     setSeedingBusy(true);
     try {
-      await seedInitialCatalogIfEmpty(
-        firestoreDishes.length,
-        firestoreTables.length,
-        firestoreComments.length
-      );
+      await seedInitialCatalogIfEmpty(firestoreDishes.length, firestoreTables.length, firestoreComments.length);
       showToast(t.admin.cloudConnectedLabel);
     } catch (err) {
       setFatalError(err as Error);
@@ -452,180 +350,93 @@ export default function App() {
       setSeedingBusy(false);
     }
   };
-
   const handleConfirmOrder = async (payload: {
-    dish: Dish;
-    quantity: number;
-    addOns: QuickAddOn[];
-    tasteTags: TasteTagId[];
-    tasteNote: string;
-    orderType: OrderType;
-    table?: TableItem;
-    customerName?: string;
-    customerPhone?: string;
-    pickupNote?: string;
+    dish: Dish; quantity: number; addOns: QuickAddOn[]; tasteTags: TasteTagId[];
+    tasteNote: string; orderType: OrderType; table?: TableItem; customerName?: string;
+    customerPhone?: string; pickupNote?: string;
   }) => {
     const newOrderId = await placeOrderInFirestore(payload);
     setMyOrderIds((prev) => [newOrderId, ...prev]);
-
-    if (payload.orderType === 'takeaway') {
-      setMyOrderMeta((prev) => ({
-        ...prev,
-        [newOrderId]: {
-          customerName: payload.customerName,
-          customerPhone: payload.customerPhone,
-          pickupNote: payload.pickupNote,
-        },
-      }));
-    }
-
-    if (soundEnabled) {
-      playLuxuryChime();
-    }
-
+    if (payload.orderType === 'takeaway') setMyOrderMeta((prev) => ({
+      ...prev,
+      [newOrderId]: { customerName: payload.customerName, customerPhone: payload.customerPhone, pickupNote: payload.pickupNote },
+    }));
+    if (soundEnabled) playLuxuryChime();
     setOrderingDish(null);
     showToast(t.orderModal.orderPlacedSuccess);
   };
-
   const handleToggleSound = () => {
     const next = !soundEnabled;
     setSoundEnabled(next);
-    if (next) {
-      playLuxuryChime();
-    }
+    if (next) playLuxuryChime();
   };
-
   const handleUpdateOrderStatus = async (orderId: string, nextStatus: OrderStatus) => {
-    if (!isFirebaseAdmin) {
-      showToast(t.admin.cloudRequiredTitle);
-      return;
-    }
-    try {
-      await updateOrderStatusInFirestore(orderId, nextStatus);
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    if (!isFirebaseAdmin) { showToast(t.admin.cloudRequiredTitle); return; }
+    try { await updateOrderStatusInFirestore(orderId, nextStatus); }
+    catch (err) { setFatalError(err as Error); }
   };
-
   const handleFreeTable = async (tableId: string) => {
-    if (!isFirebaseAdmin) {
-      showToast(t.admin.cloudRequiredTitle);
-      return;
-    }
+    if (!isFirebaseAdmin) { showToast(t.admin.cloudRequiredTitle); return; }
     try {
       await updateTableStatusInFirestore(tableId, 'free');
       showToast(t.orders.tableFreed);
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    } catch (err) { setFatalError(err as Error); }
   };
-
   const handleToggleSoldOut = async (dishId: string) => {
-    if (!isFirebaseAdmin) {
-      showToast(t.admin.cloudRequiredTitle);
-      return;
-    }
-    const target = dishes.find((d) => d.id === dishId);
+    if (!isFirebaseAdmin) { showToast(t.admin.cloudRequiredTitle); return; }
+    const target = dishes.find((dish) => dish.id === dishId);
     if (!target) return;
-    try {
-      await toggleDishSoldOutInFirestore(dishId, !target.soldOut);
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    try { await toggleDishSoldOutInFirestore(dishId, !target.soldOut); }
+    catch (err) { setFatalError(err as Error); }
   };
-
   const handleSaveDish = async (data: {
-    id?: string;
-    category: DishCategory;
-    badge?: DishBadge;
-    nameEn: string;
-    nameTa: string;
-    nameSi: string;
-    descEn: string;
-    descTa: string;
-    descSi: string;
-    price: number;
-    image: string;
+    id?: string; category: DishCategory; badge?: DishBadge; nameEn: string; nameTa: string;
+    nameSi: string; descEn: string; descTa: string; descSi: string; price: number; image: string;
   }) => {
-    if (!isFirebaseAdmin) {
-      showToast(t.admin.cloudRequiredTitle);
-      return;
-    }
+    if (!isFirebaseAdmin) { showToast(t.admin.cloudRequiredTitle); return; }
     try {
       await saveDishInFirestore(data);
       setEditingDish(null);
       setAddDishCategory(null);
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    } catch (err) { setFatalError(err as Error); }
   };
-
   const handleDeleteDishConfirmed = async () => {
     if (!deletingDishId || !isFirebaseAdmin) return;
     try {
       await deleteDishInFirestore(deletingDishId);
       setDeletingDishId(null);
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    } catch (err) { setFatalError(err as Error); }
   };
-
   const handleAddComment = async (dishId: string, author: string, text: string) => {
-    if (!isCloudCatalogReady) {
-      showToast(t.admin.catalogPendingSub);
-      return;
-    }
+    if (!isCloudCatalogReady) { showToast(t.admin.catalogPendingSub); return; }
     try {
       await addCommentInFirestore(dishId, author, text);
       showToast(t.comments.commentPosted);
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    } catch (err) { setFatalError(err as Error); }
   };
-
-  const handleToggleTableStatus = (tableId: string) => {
-    requireCloudAdmin(async () => {
-      const target = tables.find((tbl) => tbl.id === tableId);
-      if (!target) return;
-      try {
-        await updateTableStatusInFirestore(
-          tableId,
-          target.status === 'free' ? 'occupied' : 'free'
-        );
-      } catch (err) {
-        setFatalError(err as Error);
-      }
-    });
-  };
-
+  const handleToggleTableStatus = (tableId: string) => requireCloudAdmin(async () => {
+    const target = tables.find((table) => table.id === tableId);
+    if (!target) return;
+    try {
+      await updateTableStatusInFirestore(tableId, target.status === 'free' ? 'occupied' : 'free');
+    } catch (err) { setFatalError(err as Error); }
+  });
   const handleSaveTable = async (data: { id?: string; number: number; seats: number }) => {
-    if (!isFirebaseAdmin) {
-      showToast(t.admin.cloudRequiredTitle);
-      return;
-    }
+    if (!isFirebaseAdmin) { showToast(t.admin.cloudRequiredTitle); return; }
     try {
       await saveTableInFirestore(data);
       setEditingTable(null);
       setShowAddTable(false);
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    } catch (err) { setFatalError(err as Error); }
   };
-
   const handleResetSummary = async () => {
-    if (!isFirebaseAdmin) {
-      showToast(t.admin.cloudRequiredTitle);
-      return;
-    }
+    if (!isFirebaseAdmin) { showToast(t.admin.cloudRequiredTitle); return; }
     try {
-      await resetDayOrdersInFirestore(adminOrders.map((o) => o.id));
+      await resetDayOrdersInFirestore(adminOrders.map((order) => order.id));
       setMyOrderIds([]);
       setMyOrderMeta({});
-    } catch (err) {
-      setFatalError(err as Error);
-    }
+    } catch (err) { setFatalError(err as Error); }
   };
-
   const handleSelectTab = (tab: TabId) => {
     if (tab === 'tables' && !isAdmin) {
       requireAdmin(() => setActiveTab('tables'));
@@ -633,35 +444,20 @@ export default function App() {
     }
     setActiveTab(tab);
   };
+  const freeTables = tables.filter((table) => table.status === 'free').sort((a, b) => a.number - b.number);
+  const openOrdersCount = isAdmin && isFirebaseAdmin
+    ? adminOrders.filter((order) => order.status !== 'completed').length : 0;
+  const hasReadyCustomerOrder = myOrders.some((order) => order.status === 'ready');
 
-  const freeTables = tables
-    .filter((tbl) => tbl.status === 'free')
-    .sort((a, b) => a.number - b.number);
-  const openOrdersCount =
-    isAdmin && isFirebaseAdmin
-      ? adminOrders.filter((o) => o.status !== 'completed').length
-      : 0;
-  const hasReadyCustomerOrder = myOrders.some((o) => o.status === 'ready');
   return (
     <div className="min-h-[100dvh] w-full bg-black text-neutral-100 flex flex-col">
-      <Header
-        lang={lang}
-        onChangeLang={setLang}
-        isAdmin={isAdmin}
-        onAdminToggle={handleAdminToggle}
-        t={t}
-      />
-
+      <Header lang={lang} onChangeLang={setLang} isAdmin={isAdmin} onAdminToggle={handleAdminToggle} t={t} />
       {toastMessage && (
-        <div
-          role="status"
-          className="fixed top-[62px] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-md bg-[#111114] border border-[#FFEA00] rounded-xl px-3.5 py-2.5 shadow-xl flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FFEA00]"
-        >
+        <div role="status" className="fixed top-[62px] left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-md bg-[#111114] border border-[#FFEA00] rounded-xl px-3.5 py-2.5 shadow-xl flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#FFEA00]">
           <CheckCircle2 className="w-4 h-4 shrink-0 text-[#FFEA00]" />
           <span className="truncate">{toastMessage}</span>
         </div>
       )}
-
       <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-3 pb-[74px] space-y-3">
         {isAdmin && (
           <section className="bg-[#0D0B04] border border-[#FFD700]/45 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
@@ -670,31 +466,13 @@ export default function App() {
                 <div className="flex items-center gap-2 min-w-0">
                   <ShieldCheck className="w-4 h-4 text-[#FFEA00] shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#FFEA00] truncate">
-                      {t.admin.cloudConnectedLabel}
-                    </p>
+                    <p className="text-xs font-bold text-[#FFEA00] truncate">{t.admin.cloudConnectedLabel}</p>
                     <p className="text-[11px] text-neutral-400 truncate">{authUser.email}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  {catalogPending && (
-                    <button
-                      type="button"
-                      disabled={seedingBusy}
-                      onClick={handleManualSeed}
-                      className="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60"
-                    >
-                      {seedingBusy ? '...' : t.admin.seedCatalog}
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={handleOwnerSignOut}
-                    className="px-2.5 py-1.5 rounded-lg border border-neutral-700 text-neutral-200 hover:border-neutral-500 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
-                  >
-                    <LogOut className="w-3.5 h-3.5" />
-                    <span>{t.admin.signOut}</span>
-                  </button>
+                  {catalogPending && <button type="button" disabled={seedingBusy} onClick={handleManualSeed} className="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60">{seedingBusy ? '...' : t.admin.seedCatalog}</button>}
+                  <button type="button" onClick={handleOwnerSignOut} className="px-2.5 py-1.5 rounded-lg border border-neutral-700 text-neutral-200 hover:border-neutral-500 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"><LogOut className="w-3.5 h-3.5" /><span>{t.admin.signOut}</span></button>
                 </div>
               </>
             ) : (
@@ -702,200 +480,39 @@ export default function App() {
                 <div className="flex items-center gap-2 min-w-0">
                   <Cloud className="w-4 h-4 text-[#FFEA00] shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#FFEA00] truncate">
-                      {t.admin.cloudRequiredTitle}
-                    </p>
-                    <p className="text-[11px] text-neutral-400 truncate">
-                      {authError || t.admin.cloudRequiredSub}
-                    </p>
+                    <p className="text-xs font-bold text-[#FFEA00] truncate">{t.admin.cloudRequiredTitle}</p>
+                    <p className="text-[11px] text-neutral-400 truncate">{authError || t.admin.cloudRequiredSub}</p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  disabled={authBusy}
-                  onClick={handleOwnerGoogleSignIn}
-                  className="px-3 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60 self-start sm:self-auto"
-                >
-                  {authBusy ? '...' : t.admin.signInGoogle}
-                </button>
+                <button type="button" disabled={authBusy} onClick={handleOwnerGoogleSignIn} className="px-3 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60 self-start sm:self-auto">{authBusy ? '...' : t.admin.signInGoogle}</button>
               </>
             )}
           </section>
         )}
-
-        {catalogPending && (
-          <section className="bg-[#121006] border border-[#FFEA00]/35 rounded-xl p-3 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-xs font-bold text-[#FFEA00] truncate">
-                {t.admin.catalogPendingTitle}
-              </p>
-              <p className="text-[11px] text-neutral-400 truncate">
-                {t.admin.catalogPendingSub}
-              </p>
-            </div>
-          </section>
-        )}
-
-        {activeTab === 'home' && (
-          <HomeTab
-            lang={lang}
-            dishes={dishes}
-            freeTablesCount={freeTables.length}
-            openOrdersCount={openOrdersCount}
-            isAdmin={isAdmin}
-            isCloudCatalogReady={isCloudCatalogReady}
-            onSelectDish={(dish) => setOrderingDish(dish)}
-            onGoToMenu={() => setActiveTab('menu')}
-            onGoToTables={() => handleSelectTab('tables')}
-            onGoToOrders={() => setActiveTab('orders')}
-            t={t}
-          />
-        )}
-
-        {activeTab === 'menu' && (
-          <MenuTab
-            lang={lang}
-            dishes={dishes}
-            isAdmin={isAdmin}
-            isCloudCatalogReady={isCloudCatalogReady}
-            onSelectDish={(dish) => setOrderingDish(dish)}
-            onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))}
-            onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))}
-            onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))}
-            onAddDish={(category) => requireCloudAdmin(() => setAddDishCategory(category))}
-            t={t}
-          />
-        )}
-
-        {activeTab === 'orders' && (
-          <OrdersTab
-            lang={lang}
-            isAdmin={isAdmin && isFirebaseAdmin}
-            adminOrders={adminOrders}
-            myOrders={myOrders}
-            tables={tables}
-            dishes={dishes}
-            soundEnabled={soundEnabled}
-            onToggleSound={handleToggleSound}
-            onUpdateStatus={handleUpdateOrderStatus}
-            onFreeTable={handleFreeTable}
-            onResetSummary={handleResetSummary}
-            onGoToMenu={() => setActiveTab('menu')}
-            t={t}
-          />
-        )}
-
-        {activeTab === 'comments' && (
-          <CommentsTab
-            lang={lang}
-            dishes={dishes}
-            comments={comments}
-            onAddComment={handleAddComment}
-            t={t}
-          />
-        )}
-
-        {activeTab === 'tables' && isAdmin && (
-          <TablesTab
-            lang={lang}
-            tables={tables}
-            isAdmin={isAdmin}
-            onToggleTableStatus={handleToggleTableStatus}
-            onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))}
-            onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))}
-            t={t}
-          />
-        )}
+        {catalogPending && <section className="bg-[#121006] border border-[#FFEA00]/35 rounded-xl p-3 flex items-center justify-between gap-3"><div className="min-w-0"><p className="text-xs font-bold text-[#FFEA00] truncate">{t.admin.catalogPendingTitle}</p><p className="text-[11px] text-neutral-400 truncate">{t.admin.catalogPendingSub}</p></div></section>}
+        {activeTab === 'home' && <HomeTab lang={lang} dishes={dishes} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
+        {activeTab === 'menu' && <MenuTab lang={lang} dishes={dishes} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))} onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))} onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))} onAddDish={(category) => requireCloudAdmin(() => setAddDishCategory(category))} t={t} />}
+        {activeTab === 'orders' && <OrdersTab lang={lang} isAdmin={isAdmin && isFirebaseAdmin} adminOrders={adminOrders} myOrders={myOrders} tables={tables} dishes={dishes} soundEnabled={soundEnabled} onToggleSound={handleToggleSound} onUpdateStatus={handleUpdateOrderStatus} onFreeTable={handleFreeTable} onResetSummary={handleResetSummary} onGoToMenu={() => setActiveTab('menu')} t={t} />}
+        {activeTab === 'comments' && <CommentsTab lang={lang} dishes={dishes} comments={comments} onAddComment={handleAddComment} t={t} />}
+        {activeTab === 'tables' && isAdmin && <TablesTab lang={lang} tables={tables} isAdmin={isAdmin} onToggleTableStatus={handleToggleTableStatus} onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))} onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))} t={t} />}
       </main>
-
-      <BottomNav
-        activeTab={activeTab}
-        onSelectTab={handleSelectTab}
-        isAdmin={isAdmin}
-        openOrdersCount={openOrdersCount}
-        hasReadyCustomerOrder={hasReadyCustomerOrder}
-        t={t}
-      />
-
-      {orderingDish && (
-        <OrderModal
-          lang={lang}
-          dish={orderingDish}
-          tables={tables}
-          isCloudCatalogReady={isCloudCatalogReady}
-          onClose={() => setOrderingDish(null)}
-          onConfirm={handleConfirmOrder}
-          t={t}
-        />
-      )}
-
-      {showPinModal && (
-        <PinModal
-          onClose={() => {
-            setShowPinModal(false);
-            setPendingAction(null);
-          }}
-          onUnlock={handleUnlockPin}
-          t={t}
-        />
-      )}
-
-      {(editingDish || addDishCategory) && (
-        <DishModal
-          dish={editingDish}
-          defaultCategory={addDishCategory || 'signature'}
-          onClose={() => {
-            setEditingDish(null);
-            setAddDishCategory(null);
-          }}
-          onSave={handleSaveDish}
-          t={t}
-        />
-      )}
-
-      {(editingTable || showAddTable) && (
-        <TableModal
-          table={editingTable}
-          existingNumbers={tables.map((tbl) => tbl.number)}
-          onClose={() => {
-            setEditingTable(null);
-            setShowAddTable(false);
-          }}
-          onSave={handleSaveTable}
-          t={t}
-        />
-      )}
-
+      <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} isAdmin={isAdmin} openOrdersCount={openOrdersCount} hasReadyCustomerOrder={hasReadyCustomerOrder} t={t} />
+      {orderingDish && <OrderModal lang={lang} dish={orderingDish} tables={tables} isCloudCatalogReady={isCloudCatalogReady} onClose={() => setOrderingDish(null)} onConfirm={handleConfirmOrder} t={t} />}
+      {showPinModal && <PinModal onClose={() => { setShowPinModal(false); setPendingAction(null); }} onUnlock={handleUnlockPin} t={t} />}
+      {(editingDish || addDishCategory) && <DishModal dish={editingDish} defaultCategory={addDishCategory || 'signature'} onClose={() => { setEditingDish(null); setAddDishCategory(null); }} onSave={handleSaveDish} t={t} />}
+      {(editingTable || showAddTable) && <TableModal table={editingTable} existingNumbers={tables.map((table) => table.number)} onClose={() => { setEditingTable(null); setShowAddTable(false); }} onSave={handleSaveTable} t={t} />}
       {deletingDishId && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="w-full max-w-sm bg-[#121216] border border-red-500/50 rounded-2xl p-4 space-y-4">
-            <div className="flex items-center gap-2.5 text-red-400">
-              <Trash2 className="w-5 h-5 shrink-0" />
-              <h3 className="text-sm font-bold">{t.admin.deleteDishTitle}</h3>
-            </div>
-            <p className="text-xs text-neutral-300 leading-relaxed">
-              {t.admin.deleteDishConfirm}
-            </p>
+            <div className="flex items-center gap-2.5 text-red-400"><Trash2 className="w-5 h-5 shrink-0" /><h3 className="text-sm font-bold">{t.admin.deleteDishTitle}</h3></div>
+            <p className="text-xs text-neutral-300 leading-relaxed">{t.admin.deleteDishConfirm}</p>
             <div className="flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setDeletingDishId(null)}
-                className="px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-neutral-300"
-              >
-                {t.common.cancel}
-              </button>
-              <button
-                type="button"
-                onClick={handleDeleteDishConfirmed}
-                className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold"
-              >
-                {t.common.delete}
-              </button>
+              <button type="button" onClick={() => setDeletingDishId(null)} className="px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-neutral-300">{t.common.cancel}</button>
+              <button type="button" onClick={handleDeleteDishConfirmed} className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold">{t.common.delete}</button>
             </div>
           </div>
         </div>
       )}
     </div>
   );
-            }
-              
+}
