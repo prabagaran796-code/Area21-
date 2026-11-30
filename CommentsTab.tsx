@@ -19,9 +19,7 @@ export function CommentsTab({
   onAddComment,
 }: CommentsTabProps) {
   const [search, setSearch] = useState('');
-  const [selectedDishId, setSelectedDishId] = useState(dishes[0]?.id || '');
-  const [author, setAuthor] = useState('');
-  const [text, setText] = useState('');
+  const [selectedDishId, setSelectedDishId] =  const [text, setText] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -30,7 +28,8 @@ export function CommentsTab({
       setError(t.comments.writeSomethingError);
       return;
     }
-    const targetDishId = selectedDishId || dishes[0]?.id;
+    const targetDishId =
+  selectedDishId || safeDishes[0]?.id;[span_30](start_span)[span_30](end_span)
     if (!targetDishId) return;
 
     onAddComment(targetDishId, author.trim(), text.trim());
@@ -41,12 +40,18 @@ export function CommentsTab({
 
   const q = search.trim().toLowerCase();
 
-  const matchingDishes = dishes.filter((dish) => {
+const matchingDishes =
+  safeDishes.filter((dish) => {[span_29](start_span)[span_29](end_span)
     if (!q) return true;
-    const dishNames = `${dish.name.en} ${dish.name.ta} ${dish.name.si}`.toLowerCase();
-    const dishComments = comments.filter((c) => c.dishId === dish.id);
+    const dishNames = `${dish.name?.en ?? ''}
+${dish.name?.ta ?? ''}
+${dish.name?.si ?? ''}`.toLowerCase();[span_28](start_span)[span_28](end_span)
+    const dishComments =
+  safeComments.filter((c) => c.dishId ===
+  dish.id);[span_27](start_span)[span_27](end_span)
     const commentMatches = dishComments.some(
-      (c) => c.text.toLowerCase().includes(q) || c.author.toLowerCase().includes(q)
+      String(c.text ?? '').toLowerCase().includes(q) ||
+String(c.author ?? '').toLowerCase().includes(q)[span_26](start_span)[span_26](end_span)
     );
     return dishNames.includes(q) || commentMatches;
   });
@@ -82,7 +87,7 @@ export function CommentsTab({
             aria-label={t.comments.selectDish}
             className="w-full h-[42px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/25 focus:border-[#FFEA00] focus:outline-none text-xs sm:text-sm text-white"
           >
-            {dishes.map((d) => (
+                        {safeDishes.map((d) => ([span_25](start_span)[span_25](end_span)
               <option key={d.id} value={d.id} className="bg-black text-white">
                 {getLocalizedValue(d.name, lang)}
               </option>
@@ -130,13 +135,12 @@ export function CommentsTab({
           {matchingDishes.map((dish) => {
             const dishComments = comments
               .filter((c) => c.dishId === dish.id)
-              .filter((c) => {
+                          const dishComments = safeComments
                 if (!q) return true;
-                const dishNames = `${dish.name.en} ${dish.name.ta} ${dish.name.si}`.toLowerCase();
-                return (
-                  dishNames.includes(q) ||
-                  c.text.toLowerCase().includes(q) ||
-                  c.author.toLowerCase().includes(q)
+                       return (
+                                  const dishNames = `${dish.name?.en ?? ''} ${dish.name?.ta ?? ''} ${dish.name?.si ?? ''}`.toLowerCase();
+                String(c.text ?? '').toLowerCase().includes(q) ||[span_22](start_span)[span_22](end_span)
+                                    String(c.author ?? '').toLowerCase().includes(q)
                 );
               })
               .sort((a, b) => b.createdAt - a.createdAt);
@@ -167,10 +171,10 @@ export function CommentsTab({
                       <li key={c.id} className="py-1.5 first:pt-0 last:pb-0 space-y-0.5">
                         <div className="flex items-center justify-between text-[11px] text-neutral-400">
                           <span className="font-semibold text-neutral-200">
-                            {c.author || t.comments.anonymous}
+                            {String(c.author ?? '').trim() || t.comments.anonymous}[span_20](start_span)[span_20](end_span)
                           </span>
-                          <span className="tabular-nums">{formatTimeAgo(c.createdAt)}</span>
-                        </div>
+      {formatTimeAgo(c.createdAt || 0)}</span>[span_21](start_span)[span_21](end_span)
+                 </div>
                         <p className="text-xs text-neutral-300 leading-snug">{c.text}</p>
                       </li>
                     ))}
