@@ -29,7 +29,7 @@ export function CommentsTab({
       return;
     }
     const targetDishId =
-  selectedDishId || safeDishes[0]?.id;[span_30](start_span)[span_30](end_span)
+  selectedDishId || safeDishes[0]?.id;
     if (!targetDishId) return;
 
     onAddComment(targetDishId, author.trim(), text.trim());
@@ -41,17 +41,17 @@ export function CommentsTab({
   const q = search.trim().toLowerCase();
 
 const matchingDishes =
-  safeDishes.filter((dish) => {[span_29](start_span)[span_29](end_span)
+  safeDishes.filter((dish) =>
     if (!q) return true;
     const dishNames = `${dish.name?.en ?? ''}
 ${dish.name?.ta ?? ''}
-${dish.name?.si ?? ''}`.toLowerCase();[span_28](start_span)[span_28](end_span)
+${dish.name?.si ?? ''}`.toLowerCase();
     const dishComments =
   safeComments.filter((c) => c.dishId ===
-  dish.id);[span_27](start_span)[span_27](end_span)
+  dish.id);
     const commentMatches = dishComments.some(
       String(c.text ?? '').toLowerCase().includes(q) ||
-String(c.author ?? '').toLowerCase().includes(q)[span_26](start_span)[span_26](end_span)
+String(c.author ?? '').toLowerCase().includes(q)
     );
     return dishNames.includes(q) || commentMatches;
   });
@@ -87,7 +87,7 @@ String(c.author ?? '').toLowerCase().includes(q)[span_26](start_span)[span_26](e
             aria-label={t.comments.selectDish}
             className="w-full h-[42px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/25 focus:border-[#FFEA00] focus:outline-none text-xs sm:text-sm text-white"
           >
-                        {safeDishes.map((d) => ([span_25](start_span)[span_25](end_span)
+                        {safeDishes.map((d) => (
               <option key={d.id} value={d.id} className="bg-black text-white">
                 {getLocalizedValue(d.name, lang)}
               </option>
@@ -133,16 +133,12 @@ String(c.author ?? '').toLowerCase().includes(q)[span_26](start_span)[span_26](e
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
           {matchingDishes.map((dish) => {
-            const dishComments = comments
-              .filter((c) => c.dishId === dish.id)
-                          const dishComments = safeComments
-                if (!q) return true;
-                       return (
-                                  const dishNames = `${dish.name?.en ?? ''} ${dish.name?.ta ?? ''} ${dish.name?.si ?? ''}`.toLowerCase();
-                String(c.text ?? '').toLowerCase().includes(q) ||[span_22](start_span)[span_22](end_span)
-                                    String(c.author ?? '').toLowerCase().includes(q)
-                );
-              })
+            const dishComments = safeComments
+              .filter((c) => {
+                { return 
+                String(c.text ?? '')).toLowerCase().includes(q) ||
+                                    String(c.author ?? '')).toLowerCase().includes(q);
+                });
               .sort((a, b) => b.createdAt - a.createdAt);
 
             return (
@@ -171,9 +167,9 @@ String(c.author ?? '').toLowerCase().includes(q)[span_26](start_span)[span_26](e
                       <li key={c.id} className="py-1.5 first:pt-0 last:pb-0 space-y-0.5">
                         <div className="flex items-center justify-between text-[11px] text-neutral-400">
                           <span className="font-semibold text-neutral-200">
-                            {String(c.author ?? '').trim() || t.comments.anonymous}[span_20](start_span)[span_20](end_span)
+                            {String(c.author ?? '').trim() || t.comments.anonymous}
                           </span>
-      {formatTimeAgo(c.createdAt || 0)}</span>[span_21](start_span)[span_21](end_span)
+      {formatTimeAgo(Number(c.createdAt || 0))
                  </div>
                         <p className="text-xs text-neutral-300 leading-snug">{c.text}</p>
                       </li>
