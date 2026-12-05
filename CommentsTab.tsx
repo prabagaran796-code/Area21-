@@ -19,9 +19,12 @@ export function CommentsTab({
   onAddComment,
 }: CommentsTabProps) {
   const [search, setSearch] = useState('');
-  const [selectedDishId, setSelectedDishId] =  const [text, setText] = useState('');
-  const [error, setError] = useState('');
-
+  const [selectedDishId, setSelectedDishId] = useState('');
+    const [error, setError] = useState('');
+  const [text, setText] = useState('');
+  const [author, setAuthor] = useState(''); 
+  const safeDishes = Array.isArray(dishes) ? dishes : []; 
+  const safeComments = Array.isArray(comments) ? comments : [];
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) {
@@ -41,7 +44,7 @@ export function CommentsTab({
   const q = search.trim().toLowerCase();
 
 const matchingDishes =
-  safeDishes.filter((dish) =>
+  safeDishes.filter((dish) => {
     if (!q) return true;
     const dishNames = `${dish.name?.en ?? ''}
 ${dish.name?.ta ?? ''}
@@ -133,15 +136,15 @@ String(c.author ?? '').toLowerCase().includes(q)
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
           {matchingDishes.map((dish) => {
-            const dishComments = safeComments
+            const dishComments = safeComments.filter((c) => c.dishId === dish.id);
               .filter((c) => {
-                { return 
-                String(c.text ?? '')).toLowerCase().includes(q) ||
+                if (!q) return true;
+                return (String(c.text ?? '').toLowerCase().includes(q) ||
                                     String(c.author ?? '')).toLowerCase().includes(q);
                 });
               .sort((a, b) => b.createdAt - a.createdAt);
 
-            return (
+            return
               <section
                 key={dish.id}
                 className="bg-[#0B0B0D] border border-[#FFD700]/20 rounded-xl p-3 space-y-2"
@@ -169,7 +172,7 @@ String(c.author ?? '').toLowerCase().includes(q)
                           <span className="font-semibold text-neutral-200">
                             {String(c.author ?? '').trim() || t.comments.anonymous}
                           </span>
-      {formatTimeAgo(Number(c.createdAt || 0))
+      {formatTimeAgo(Number(c.createdAt || 0))}
                  </div>
                         <p className="text-xs text-neutral-300 leading-snug">{c.text}</p>
                       </li>
