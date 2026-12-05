@@ -140,9 +140,9 @@ String(c.author ?? '').toLowerCase().includes(q)
               .filter((c) => {
                 if (!q) return true;
                 return (String(c.text ?? '').toLowerCase().includes(q) ||
-                                    String(c.author ?? '').toLowerCase().includes(q);
+                                    String(c.author ?? '').toLowerCase().includes(q)
                 });
-              .sort((a, b) => b.createdAt - a.createdAt);
+              .sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0)); 
 
             return (
               <section
