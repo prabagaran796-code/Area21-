@@ -136,15 +136,15 @@ String(c.author ?? '').toLowerCase().includes(q)
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
           {matchingDishes.map((dish) => {
-            const dishComments = safeComments.filter((c) => c.dishId === dish.id);
+            const dishComments = safeComments.filter((c) => c.dishId === dish.id)
               .filter((c) => {
                 if (!q) return true;
                 return (String(c.text ?? '').toLowerCase().includes(q) ||
-                                    String(c.author ?? '')).toLowerCase().includes(q);
+                                    String(c.author ?? '').toLowerCase().includes(q);
                 });
               .sort((a, b) => b.createdAt - a.createdAt);
 
-            return
+            return (
               <section
                 key={dish.id}
                 className="bg-[#0B0B0D] border border-[#FFD700]/20 rounded-xl p-3 space-y-2"
