@@ -514,7 +514,8 @@ export default function App() {
         {activeTab === 'orders' && <OrdersTab lang={lang} isAdmin={isAdmin && isFirebaseAdmin} adminOrders={Array.isArray(adminOrders) ? adminOrders : []} myOrders={Array.isArray(myOrders) ? myOrders : []} tables={Array.isArray(tables) ? tables : []} dishes={Array.isArray(dishes) ? dishes : []} soundEnabled={soundEnabled} onToggleSound={handleToggleSound} onUpdateStatus={handleUpdateOrderStatus} onFreeTable={handleFreeTable} onResetSummary={handleResetSummary} onGoToMenu={() => setActiveTab('menu')} t={t} />}
         {activeTab === 'comments' && <CommentsTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} comments={Array.isArray(comments) ? comments : []} onAddComment={handleAddComment} t={t} />}
         {activeTab === 'tables' && isAdmin && <TablesTab lang={lang} tables={Array.isArray(tables) ? tables : []} isAdmin={isAdmin} onToggleTableStatus={handleToggleTableStatus} onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))} onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))} t={t} />}
-      </main>
+        </>
+       </main>
       <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} isAdmin={isAdmin} openOrdersCount={openOrdersCount} hasReadyCustomerOrder={hasReadyCustomerOrder} t={t} />
       {orderingDish && <OrderModal lang={lang} dish={orderingDish} tables={Array.isArray(tables) ? tables : []} isCloudCatalogReady={isCloudCatalogReady} onClose={() => setOrderingDish(null)} onConfirm={handleConfirmOrder} t={t} />}
       {showPinModal && <PinModal onClose={() => { setShowPinModal(false); setPendingAction(null); }} onUnlock={handleUnlockPin} t={t} />}
