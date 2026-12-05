@@ -68,12 +68,16 @@ export function OrdersTab({
   onUpdateStatus,
   onFreeTable,
 }: OrdersTabProps) {
-  const [filterStatus, setFilterStatus] = useState<'all' | OrderStatus>('all');
+  const [filterStatus, setFilterStatus] = useState<'all' | OrderStatus>('all'); 
+  const safeOrders = Array.isArray(orders) ? orders : [];
+const safeMyOrderIds = Array.isArray(myOrderIds) ? myOrderIds : [];
+const safeTables = Array.isArray(tables) ? tables : [];
+  
 
   // Customer View: Only show orders placed by this customer, NO global totals, other orders, or admin controls
   if (!isAdmin) {
-    const myOrders = [...orders]
-      .filter((o) => myOrderIds.includes(o.id))
+    const myOrders = [...safeOrders]
+      .filter((o) => safeMyOrderIds.includes(o.id))
       .sort((a, b) => b.createdAt - a.createdAt);
 
     return (
@@ -219,13 +223,13 @@ export function OrdersTab({
 
   // Admin View: Full order queue, status counters, sound alert, and kitchen progression
   const counts: Record<OrderStatus, number> = {
-    new: orders.filter((o) => o.status === 'new').length,
-    preparing: orders.filter((o) => o.status === 'preparing').length,
-    ready: orders.filter((o) => o.status === 'ready').length,
-    completed: orders.filter((o) => o.status === 'completed').length,
+    new: safeOrders.filter((o) => o.status === 'new').length,
+    preparing: safeOrders.filter((o) => o.status === 'preparing').length,
+    ready: safeOrders.filter((o) => o.status === 'ready').length,
+    completed: safeOrders.filter((o) => o.status === 'completed').length,
   };
 
-  const sortedOrders = [...orders]
+  const sortedOrders = [...safeOrders]
     .sort((a, b) => b.createdAt - a.createdAt)
     .filter((o) => (filterStatus === 'all' ? true : o.status === filterStatus));
 
@@ -303,7 +307,7 @@ export function OrdersTab({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
           {sortedOrders.map((order) => {
             const bookedTable = order.tableId
-              ? tables.find((tbl) => tbl.id === order.tableId)
+              ? safeTables.find((tbl) => tbl.id === order.tableId)
               : undefined;
             const canFreeTable =
               order.orderType === 'table' &&
