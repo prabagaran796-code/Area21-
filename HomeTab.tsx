@@ -41,20 +41,25 @@ export function HomeTab({
   onNavigate,
   onResetSummary,
 }: HomeTabProps) {
-  const openOrdersCount = orders.filter((o) => o.status !== 'completed').length;
-  const soldOutDishes = dishes.filter((d) => d.soldOut);
-  const tableOrdersCount = orders.filter((o) => o.orderType === 'table').length;
-  const takeawayOrdersCount = orders.filter((o) => o.orderType === 'takeaway').length;
-  const estimatedSales = orders.reduce((sum, o) => sum + o.totalPrice, 0);
+  const safeDishes = Array.isArray(dishes) ? dishes : [];
+  const safeOrders = Array.isArray(orders) ? orders : [];
+  const safeMyOrders = Array.isArray(myOrders) ? myOrders : [];
+  const safeComments = Array.isArray(comments) ? comments : [];
 
-  const recentComments = [...comments]
+  const openOrdersCount = safeOrders.filter((o) => o.status !== 'completed').length;
+  const soldOutDishes = safeDishes.filter((d) => d.soldOut);
+  const tableOrdersCount = safeOrders.filter((o) => o.orderType === 'table').length;
+  const takeawayOrdersCount = safeOrders.filter((o) => o.orderType === 'takeaway').length;
+  const estimatedSales = safeOrders.reduce((sum, o) => sum + o.totalPrice, 0);
+
+  const recentComments = [...safeComments]
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, 4);
 
-  const sortedMyOrders = [...myOrders].sort((a, b) => b.createdAt - a.createdAt);
+  const sortedMyOrders = [...safeMyOrders].sort((a, b) => b.createdAt - a.createdAt);
 
   const getDishNameById = (dishId: string) => {
-    const found = dishes.find((d) => d.id === dishId);
+    const found = safeDishes.find((d) => d.id === dishId);
     return found ? getLocalizedValue(found.name, lang) : '';
   };
 
@@ -125,7 +130,7 @@ export function HomeTab({
                 {t.home.newComments}
               </p>
               <p className="mt-1 text-xl sm:text-2xl font-bold text-white tabular-nums leading-none">
-                {comments.length}
+                {safeComments.length}
               </p>
             </button>
           </section>
@@ -137,11 +142,11 @@ export function HomeTab({
                 {t.home.dailySummary}
               </h2>
               <div className="flex items-center gap-2">
-                {orders.length > 0 && (
+                {safeOrders.length > 0 && (
                   <button
                     type="button"
                     onClick={onResetSummary}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#161619] border border-[#FFD700]/30 text-[11px] font-semibold text-[#FFD700] hover:border-[#FFEA00] whitespace-nowrap"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#161619] border border-[#FFD700]/30 text-[11px] font-semibold text-[#FFD700] hover:border-[#FFEA00] whites[...]
                   >
                     <RotateCcw className="w-3 h-3" />
                     {t.admin.resetSummary}
