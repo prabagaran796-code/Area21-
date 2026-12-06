@@ -507,8 +507,7 @@ export default function App() {
                   <button type="button" onClick={handleOwnerSignOut} className="px-2.5 py-1.5 rounded-lg border border-neutral-700 text-neutral-200 hover:border-neutral-500 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"><LogOut className="w-3.5 h-3.5" /><span>{t.admin.signOut}</span></button>
                 </div>
               </>
-            ) : (
-   )}
+       ) : null}
   </section>
    )}
                  {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
