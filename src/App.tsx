@@ -508,7 +508,10 @@ export default function App() {
                 </div>
               </>
             ) : (
-    <>
+  </>
+  )}
+  </section>
+   )}
                  {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
         {activeTab === 'menu' && <MenuTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))} onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))} onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))} onAddDish={(category) => requireCloudAdmin(() => setAddDishCategory(category))} t={t} />}
         {activeTab === 'orders' && <OrdersTab lang={lang} isAdmin={isAdmin && isFirebaseAdmin} adminOrders={Array.isArray(adminOrders) ? adminOrders : []} myOrders={Array.isArray(myOrders) ? myOrders : []} tables={Array.isArray(tables) ? tables : []} dishes={Array.isArray(dishes) ? dishes : []} soundEnabled={soundEnabled} onToggleSound={handleToggleSound} onUpdateStatus={handleUpdateOrderStatus} onFreeTable={handleFreeTable} onResetSummary={handleResetSummary} onGoToMenu={() => setActiveTab('menu')} t={t} />}
