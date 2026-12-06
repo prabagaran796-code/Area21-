@@ -505,10 +505,8 @@ export default function App() {
                 <div className="flex items-center gap-2 shrink-0">
                   {catalogPending && <button type="button" disabled={seedingBusy} onClick={handleManualSeed} className="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60">{seedingBusy ? '...' : t.admin.seedCatalog}</button>}
                   <button type="button" onClick={handleOwnerSignOut} className="px-2.5 py-1.5 rounded-lg border border-neutral-700 text-neutral-200 hover:border-neutral-500 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"><LogOut className="w-3.5 h-3.5" /><span>{t.admin.signOut}</span></button>
-                </div>
-              </>
-       ) : null}
-  </section>
+                </> 
+            </section>
    )}
                  {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
         {activeTab === 'menu' && <MenuTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))} onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))} onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))} onAddDish={(category) => requireCloudAdmin(() => setAddDishCategory(category))} t={t} />}
