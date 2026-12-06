@@ -508,8 +508,7 @@ export default function App() {
                 </div>
               </>
             ) : (
-  </>
-  )}
+   )}
   </section>
    )}
                  {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
