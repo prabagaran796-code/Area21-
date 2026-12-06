@@ -53,8 +53,9 @@ ${dish.name?.si ?? ''}`.toLowerCase();
   safeComments.filter((c) => c.dishId ===
   dish.id);
     const commentMatches = dishComments.some(
-      String(c.text ?? '').toLowerCase().includes(q) ||
-String(c.author ?? '').toLowerCase().includes(q)
+          (c) =>
+        String(c.text ?? '').toLowerCase().includes(q) ||
+        String(c.author ?? '').toLowerCase().includes(q)
     );
     return dishNames.includes(q) || commentMatches;
   });
