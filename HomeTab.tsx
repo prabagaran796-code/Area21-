@@ -146,8 +146,8 @@ export function HomeTab({
                   <button
                     type="button"
                     onClick={onResetSummary}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#161619] border border-[#FFD700]/30 text-[11px] font-semibold text-[#FFD700] hover:border-[#FFEA00] whites[...]
-                  >
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#161616] border border-[#FFD700]/30 text-[11px] 
+                    font-semibold text-[#FFEA00] hover:border-[#FFEA00] whitespace-nowrap transition-colors"
                     <RotateCcw className="w-3 h-3" />
                     {t.admin.resetSummary}
                   </button>
