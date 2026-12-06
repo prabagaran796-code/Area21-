@@ -143,15 +143,14 @@ export function HomeTab({
               </h2>
               <div className="flex items-center gap-2">
                 {safeOrders.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={onResetSummary}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#161616] border border-[#FFD700]/30 text-[11px] 
-                    font-semibold text-[#FFEA00] hover:border-[#FFEA00] whitespace-nowrap transition-colors"
-                    <RotateCcw className="w-3 h-3" />
-                    {t.admin.resetSummary}
-                  </button>
-                )}
+                                  <button
+                  type="button"
+                  onClick={onResetSummary}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#161616] border border-[#FFD700]/30 text-[11px] font-semibold text-[#FFEA00] hover:border-[#FFEA00] whitespace-nowrap transition-colors">
+                  <RotateCcw className="w-3 h-3" />
+                  <span>{t.admin.resetSummary}</span>
+                </button>
+                  )}
                 <button
                   type="button"
                   onClick={() => onNavigate('menu')}
