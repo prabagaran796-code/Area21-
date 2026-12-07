@@ -491,26 +491,57 @@ export default function App() {
         </div>
       )}
       <main className="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-5 pt-3 pb-[74px] space-y-3">
-        {isAdmin && (
+                {isAdmin && isFirebaseAdmin && authUser && (
           <section className="bg-[#0D0B04] border border-[#FFD700]/45 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            {isFirebaseAdmin && authUser ? (
-              <>
-                <div className="flex items-center gap-2 min-w-0">
-                  <ShieldCheck className="w-4 h-4 text-[#FFEA00] shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#FFEA00] truncate">{t.admin.cloudConnectedLabel}</p>
-                    <p className="text-[11px] text-neutral-400 truncate">{authUser.email}</p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {catalogPending && <button type="button" disabled={seedingBusy} onClick={handleManualSeed} className="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60">{seedingBusy ? '...' : t.admin.seedCatalog}</button>}
-                  <button type="button" onClick={handleOwnerSignOut} className="px-2.5 py-1.5 rounded-lg border border-neutral-700 text-neutral-200 hover:border-neutral-500 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"><LogOut className="w-3.5 h-3.5" /><span>{t.admin.signOut}</span></button>
-                </div>
-              </>
-            ) : null}
+            <div className="flex items-center gap-2 min-w-0">
+              <ShieldCheck className="w-4 h-4 text-[#FFEA00] shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#FFEA00] truncate">{t.admin.cloudConnectedLabel}</p>
+                <p className="text-[11px] text-neutral-400 truncate">{authUser.email}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              {catalogPending && (
+                <button
+                  type="button"
+                  disabled={seedingBusy}
+                  onClick={handleManualSeed}
+                  className="px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60"
+                >
+                  {seedingBusy ? '...' : t.admin.seedCatalog}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleOwnerSignOut}
+                className="px-2.5 py-1.5 rounded-lg border border-neutral-700 text-neutral-200 hover:border-neutral-500 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>{t.admin.signOut}</span>
+              </button>
+            </div>
           </section>
         )}
-        {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
+        {isAdmin && !(isFirebaseAdmin && authUser) && (
+          <section className="bg-[#0D0B04] border border-[#FFD700]/45 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+            <div className="flex items-center gap-2 min-w-0">
+              <Cloud className="w-4 h-4 text-[#FFEA00] shrink-0" />
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#FFEA00] truncate">{t.admin.cloudRequiredTitle}</p>
+                {authError && <p className="text-[11px] text-red-400 truncate">{authError}</p>}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={authBusy}
+              onClick={handleOwnerGoogleSignIn}
+              className="px-3 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap disabled:opacity-60 shrink-0"
+            >
+              {authBusy ? '...' : 'Connect Owner Google Account'}
+            </button>
+          </section>
+        )}
+       {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
         {activeTab === 'menu' && <MenuTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))} onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))} onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))} onAddDish={(category) => requireCloudAdmin(() => setAddDishCategory(category))} t={t} />}
         {activeTab === 'orders' && <OrdersTab lang={lang} isAdmin={isAdmin && isFirebaseAdmin} adminOrders={Array.isArray(adminOrders) ? adminOrders : []} myOrders={Array.isArray(myOrders) ? myOrders : []} tables={Array.isArray(tables) ? tables : []} dishes={Array.isArray(dishes) ? dishes : []} soundEnabled={soundEnabled} onToggleSound={handleToggleSound} onUpdateStatus={handleUpdateOrderStatus} onFreeTable={handleFreeTable} onResetSummary={handleResetSummary} onGoToMenu={() => setActiveTab('menu')} t={t} />}
         {activeTab === 'comments' && <CommentsTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} comments={Array.isArray(comments) ? comments : []} onAddComment={handleAddComment} t={t} />}
