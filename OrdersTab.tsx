@@ -400,7 +400,7 @@ const safeTables = Array.isArray(tables) ? tables : [];
                       <p className="text-[11px] text-neutral-300 pt-1 border-t border-[#FFD700]/10">
                         <span className="text-[#FFD700] font-semibold">{t.orders.tasteLabel}: </span>
                         {[
-                          ...order.tasteTags.map((tag) => t.tasteTags[tag]),
+                          ...(Array.isArray(order.tasteTags) ? order.tasteTags : []).map((tag) => t.tasteTags[tag]),
                           order.tasteNote,
                         ]
                           .filter(Boolean)
