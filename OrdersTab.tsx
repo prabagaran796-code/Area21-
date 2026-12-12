@@ -126,7 +126,7 @@ const safeTables = Array.isArray(tables) ? tables : [];
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-[11px] text-neutral-400">
                         <span className="font-mono-num text-[#FFD700]">
-                          #{order.id.slice(-4).toUpperCase()}
+                          #{(order.id || '').slice(-4).toUpperCase()}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">{formatTimeAgo(order.createdAt)}</span>
