@@ -385,7 +385,7 @@ const safeTables = Array.isArray(tables) ? tables : [];
                       </div>
                     )}
 
-                    {order.addOns && order.addOns.length > 0 && (
+                  {(Array.isArray(order.addOns) && order.addOns.length > 0) && (
                       <p className="text-[11px] text-neutral-300 pt-1 border-t border-[#FFD700]/10">
                         <span className="text-[#FFD700] font-semibold">
                           {t.orders.addOnsLabel}:{' '}
