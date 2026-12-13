@@ -1,1 +1,185 @@
 @import "tailwindcss";
+
+/* =================================
+   AREA 21 – PREMIUM DARK GOLD THEME
+================================= */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+
+    --background: #090909;
+    --surface: #111111;
+    --surface-light: #191919;
+    --gold: #d4af37;
+    --gold-light: #f5d77a;
+    --gold-dark: #9f7920;
+    --text-primary: #f5f5f5;
+    --text-secondary: #a3a3a3;
+    --border: rgba(212, 175, 55, 0.18);
+  }
+
+  html,
+  body {
+    background-color: var(--background);
+    color: var(--text-primary);
+    min-height: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    color: inherit;
+    transition: all 0.25s ease;
+  }
+
+  input,
+  textarea,
+  select {
+    color: var(--text-primary);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    outline: none;
+    transition: all 0.25s ease;
+  }
+
+  input:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.12);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #737373;
+  }
+
+  ::selection {
+    background: rgba(212, 175, 55, 0.3);
+    color: #ffffff;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #80651f #111111;
+  }
+}
+
+/* PREMIUM GOLD GRADIENT */
+
+.gold-gradient-bg {
+  background: linear-gradient(
+    135deg,
+    #f9e29b 0%,
+    #d4af37 45%,
+    #a77b19 100%
+  );
+  color: #090909 !important;
+}
+
+/* GOLD TEXT */
+
+.gold-text {
+  background: linear-gradient(
+    135deg,
+    #fff1b8,
+    #d4af37,
+    #a77b19
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* PREMIUM CARDS */
+
+.premium-card {
+  background: linear-gradient(
+    145deg,
+    #181818,
+    #101010
+  );
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: all 0.3s ease;
+}
+
+.premium-card:hover {
+  border-color: rgba(212, 175, 55, 0.5);
+  box-shadow: 0 8px 30px rgba(212, 175, 55, 0.08);
+}
+
+/* GOLD BUTTON */
+
+.gold-button {
+  background: linear-gradient(
+    135deg,
+    #f9e29b,
+    #d4af37,
+    #a77b19
+  );
+  color: #090909 !important;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: all 0.25s ease;
+}
+
+.gold-button:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 20px rgba(212, 175, 55, 0.2);
+}
+
+.gold-button:active {
+  transform: scale(0.98);
+}
+
+/* GOLD BORDER */
+
+.gold-border {
+  border: 1px solid var(--border);
+}
+
+/* SUBTLE GOLD GLOW */
+
+.gold-glow {
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.10);
+}
+
+/* DARK SURFACE */
+
+.dark-surface {
+  background-color: var(--surface);
+}
+
+.dark-surface-light {
+  background-color: var(--surface-light);
+}
+
+/* SMOOTH SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090909;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #80651f;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #d4af37;
+    }
+
