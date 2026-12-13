@@ -326,7 +326,7 @@ const safeTables = Array.isArray(tables) ? tables : [];
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 text-[11px] text-neutral-400">
                         <span className="font-mono-num text-[#FFD700]">
-                          #{order.id.slice(-4).toUpperCase()}
+                          #{(order.id || '').slice(-4).toUpperCase()}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">{formatTimeAgo(order.createdAt)}</span>
@@ -390,13 +390,13 @@ const safeTables = Array.isArray(tables) ? tables : [];
                         <span className="text-[#FFD700] font-semibold">
                           {t.orders.addOnsLabel}:{' '}
                         </span>
-                        {order.addOns
+                        {(Array.isArray(order.addOns) ? order.addOns : [])
                           .map((a) => `${getLocalizedValue(a.name, lang)} (+${a.price})`)
                           .join(' · ')}
                       </p>
                     )}
 
-                    {(order.tasteTags.length > 0 || order.tasteNote) && (
+                {((Array.isArray(order.tasteTags) && order.tasteTags.length > 0) || order.tasteNote) && ( 
                       <p className="text-[11px] text-neutral-300 pt-1 border-t border-[#FFD700]/10">
                         <span className="text-[#FFD700] font-semibold">{t.orders.tasteLabel}: </span>
                         {[
