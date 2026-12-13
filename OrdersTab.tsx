@@ -117,7 +117,7 @@ const safeTables = Array.isArray(tables) ? tables : [];
                         </span>
                       </span>
                       <span className="font-mono-num text-xs">
-                        #{order.id.slice(-4).toUpperCase()}
+                        #{(order.id || '').slice(-4).toUpperCase()} 
                       </span>
                     </div>
                   )}
@@ -189,22 +189,22 @@ const safeTables = Array.isArray(tables) ? tables : [];
                       </div>
                     )}
 
-                    {order.addOns && order.addOns.length > 0 && (
+                    {(Array.isArray(order.addOns) && order.addOns.length > 0) && (
                       <p className="text-[11px] text-neutral-300 pt-1 border-t border-[#FFD700]/10">
                         <span className="text-[#FFD700] font-semibold">
                           {t.orders.addOnsLabel}:{' '}
                         </span>
-                        {order.addOns
+                        {(Array.isArray(order.addOns) ? order.addOns : [])
                           .map((a) => `${getLocalizedValue(a.name, lang)} (+${a.price})`)
                           .join(' · ')}
                       </p>
                     )}
 
-                    {(order.tasteTags.length > 0 || order.tasteNote) && (
+                    {((Array.isArray(order.tasteTags) && order.tasteTags.length > 0) || order.tasteNote) && (
                       <p className="text-[11px] text-neutral-300 pt-1 border-t border-[#FFD700]/10">
                         <span className="text-[#FFD700] font-semibold">{t.orders.tasteLabel}: </span>
                         {[
-                          ...order.tasteTags.map((tag) => t.tasteTags[tag]),
+                          ...(Array.isArray(order.tasteTags) ? order.tasteTags : []).map((tag) => t.tasteTags[tag]),
                           order.tasteNote,
                         ]
                           .filter(Boolean)
@@ -246,7 +246,7 @@ const safeTables = Array.isArray(tables) ? tables : [];
               : 'bg-[#0C0C0E] text-neutral-300 border-[#FFD700]/25'
           }`}
         >
-          {t.orders.all} ({orders.length})
+          {t.orders.all} ({safeOrders.length})
         </button>
 
         <button
