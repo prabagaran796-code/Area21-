@@ -427,12 +427,16 @@ export default function App() {
       setAddDishCategory(null);
     } catch (err) { setFatalError(err as Error); }
   };
-  const handleDeleteDishConfirmed = async () => {
+    const handleDeleteDishConfirmed = async () => {
     if (!deletingDishId || !isFirebaseAdmin) return;
     try {
       await deleteDishInFirestore(deletingDishId);
       setDeletingDishId(null);
-    } catch (err) { setFatalError(err as Error); }
+      showToast('Item deleted');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      showToast(msg || 'Delete failed');
+    }
   };
   const handleAddComment = async (dishId: string, author: string, text: string) => {
     if (!isCloudCatalogReady) { showToast(t.admin.catalogPendingSub); return; }
