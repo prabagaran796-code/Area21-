@@ -254,7 +254,7 @@ export default function App() {
     const validIds = safeOrderIds.filter(
       (id): id is string => typeof id === 'string' && id.length >= 16
     );
-    const unsubs = validIds.map((orderId) =>
+        const unsubs = validIds.map((orderId) =>
       subscribeSingleOrderStatus(
         orderId,
         (id, order) => {
@@ -267,12 +267,14 @@ export default function App() {
           if (order && order.status === 'ready' && !prevCustomerReadyIdsRef.current.has(order.id)) {
             prevCustomerReadyIdsRef.current.add(order.id);
             if (soundEnabledRef.current) playLuxuryChime();
-          },
-            (err) => {
-        console.error('Order status subscription notice:', err);
-            } 
-        )
+          }
+        },
+        (err) => {
+          console.error('Order status subscription notice:', err);
+        }
+      )
     );
+
     return () => unsubs.forEach((unsubscribe) => unsubscribe());
   }, [myOrderIds]);
 
