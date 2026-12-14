@@ -189,23 +189,23 @@ export default function App() {
       (items) => {
         setFirestoreDishes(Array.isArray(items) ? items : []);
         setDishesLoaded(true);
-      },
-      (err) => setFatalError(err)
-    );
+          (err) => {
+        console.error('Dishes subscription notice:', err);
+      }
     const unsubTables = subscribeTables(
       (items) => {
         setFirestoreTables(Array.isArray(items) ? items : []);
         setTablesLoaded(true);
-      },
-      (err) => setFatalError(err)
-    );
-    const unsubComments = subscribeComments(
+            (err) => {
+        console.error('Tables subscription notice:', err);
+            }
+      const unsubComments = subscribeComments(
       (items) => {
         setFirestoreComments(Array.isArray(items) ? items : []);
         setCommentsLoaded(true);
-      },
-      (err) => setFatalError(err)
-    );
+          (err) => {
+        console.error('Comments subscription notice:', err);
+      }
     return () => {
       unsubDishes();
       unsubTables();
@@ -233,12 +233,14 @@ export default function App() {
       setAdminOrders([]);
       return;
     }
-    const unsub = subscribeAdminOrders(
+      const unsub = subscribeAdminOrders(
       (items, hasNewOrder) => {
         setAdminOrders(Array.isArray(items) ? items : []);
         if (hasNewOrder && soundEnabledRef.current) playLuxuryChime();
       },
-      (err) => setFatalError(err)
+      (err) => {
+        console.error('Admin orders subscription notice:', err);
+      }
     );
     return () => unsub();
   }, [authReady, isAdmin, isFirebaseAdmin]);
@@ -266,9 +268,9 @@ export default function App() {
             prevCustomerReadyIdsRef.current.add(order.id);
             if (soundEnabledRef.current) playLuxuryChime();
           }
-        },
-        (err) => setFatalError(err)
-      )
+            (err) => {
+        console.error('Order status subscription notice:', err);
+            }
     );
     return () => unsubs.forEach((unsubscribe) => unsubscribe());
   }, [myOrderIds]);
