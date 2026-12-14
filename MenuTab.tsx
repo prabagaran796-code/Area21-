@@ -53,7 +53,10 @@ export function MenuTab({
   const [query, setQuery] = useState('');
 
   const safeDishes = Array.isArray(dishes) ? dishes : [];
-const categoryDishes = safeDishes.filter((d) => (d.category || 'main') === category);
+const normalizedCategory = String(category || 'main').trim().toLowerCase();
+const categoryDishes = safeDishes.filter(
+  (d) => String(d.category || 'main').trim().toLowerCase() === normalizedCategory
+);
   const filtered = categoryDishes.filter((dish) => {
     const q = query.trim().toLowerCase();
   if (!q) return true;
