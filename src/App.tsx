@@ -270,7 +270,8 @@ export default function App() {
           },
             (err) => {
         console.error('Order status subscription notice:', err);
-            }
+            } 
+        )
     );
     return () => unsubs.forEach((unsubscribe) => unsubscribe());
   }, [myOrderIds]);
