@@ -192,7 +192,7 @@ export default function App() {
         },
           (err) => {
         console.error('Dishes subscription notice:', err);
-      }
+      });
     const unsubTables = subscribeTables(
       (items) => {
         setFirestoreTables(Array.isArray(items) ? items : []);
@@ -200,7 +200,7 @@ export default function App() {
         },
             (err) => {
         console.error('Tables subscription notice:', err);
-            }
+        });
       const unsubComments = subscribeComments(
       (items) => {
         setFirestoreComments(Array.isArray(items) ? items : []);
