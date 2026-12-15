@@ -189,6 +189,7 @@ export default function App() {
       (items) => {
         setFirestoreDishes(Array.isArray(items) ? items : []);
         setDishesLoaded(true);
+        },
           (err) => {
         console.error('Dishes subscription notice:', err);
       }
@@ -196,6 +197,7 @@ export default function App() {
       (items) => {
         setFirestoreTables(Array.isArray(items) ? items : []);
         setTablesLoaded(true);
+        },
             (err) => {
         console.error('Tables subscription notice:', err);
             }
@@ -203,7 +205,7 @@ export default function App() {
       (items) => {
         setFirestoreComments(Array.isArray(items) ? items : []);
         setCommentsLoaded(true);
-        });
+      },
           (err) => {
         console.error('Comments subscription notice:', err);
       }
