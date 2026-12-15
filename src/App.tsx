@@ -208,7 +208,7 @@ export default function App() {
       },
           (err) => {
         console.error('Comments subscription notice:', err);
-      }
+      });
     return () => {
       unsubDishes();
       unsubTables();
