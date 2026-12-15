@@ -203,6 +203,7 @@ export default function App() {
       (items) => {
         setFirestoreComments(Array.isArray(items) ? items : []);
         setCommentsLoaded(true);
+        });
           (err) => {
         console.error('Comments subscription notice:', err);
       }
@@ -267,17 +268,15 @@ export default function App() {
           if (order && order.status === 'ready' && !prevCustomerReadyIdsRef.current.has(order.id)) {
             prevCustomerReadyIdsRef.current.add(order.id);
             if (soundEnabledRef.current) playLuxuryChime();
-          }
+           },
         },
         (err) => {
           console.error('Order status subscription notice:', err);
         }
       )
     );
-
     return () => unsubs.forEach((unsubscribe) => unsubscribe());
   }, [myOrderIds]);
-
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage((prev) => (prev === msg ? null : prev)), 2800);
