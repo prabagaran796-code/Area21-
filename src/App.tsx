@@ -167,6 +167,21 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [soundEnabled]);
+   useEffect(() => {
+ const previousOnError = window.onerror;
+    const onError: OnErrorEventHandler = (message, source, lineno, colno, error) => {
+      const stack = error instanceof Error ? error.stack : undefined;
+      console.error(
+        'Temporary window.onerror stack:',
+        stack ?? `${message} (${source}:${lineno}:${colno})`
+      );
+      return previousOnError?.call(window, message, source, lineno, colno, error) ?? false;
+    };
+    window.onerror = onError;
+    return () => {
+      if (window.onerror === onError) window.onerror = previousOnError;
+    };
+  }, []);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (user) => {
