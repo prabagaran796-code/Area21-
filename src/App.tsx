@@ -277,7 +277,9 @@ export default function App() {
         }
       )
     );
-    return () => unsubs.forEach((unsubscribe) => unsubscribe());
+    return () => unsubs.forEach((unsubscribe) => {
+  if (typeof unsubscribe === 'function') unsubscribe();
+});
   }, [myOrderIds]);
   const showToast = (msg: string) => {
     setToastMessage(msg);
