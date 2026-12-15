@@ -269,7 +269,6 @@ export default function App() {
             prevCustomerReadyIdsRef.current.add(order.id);
             if (soundEnabledRef.current) playLuxuryChime();
            },
-        },
         (err) => {
           console.error('Order status subscription notice:', err);
         }
