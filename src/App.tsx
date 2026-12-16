@@ -569,7 +569,20 @@ export default function App() {
           </section>
         )}
        {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
-        {activeTab === 'menu' && <MenuTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))} onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))} onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))} onAddDish={(category) => requireCloudAdmin(() => setAddDishCategory(category))} t={t} />}
+      {(activeTab === 'menu' || activeTab === 'snacks') && (
+  <MenuTab
+    category={activeTab === 'snacks' ? 'snacks' : 'main'}
+    lang={lang}
+    dishes={Array.isArray(dishes) ? dishes : []}
+    isAdmin={isAdmin}
+    onOrderDish={setOrderingDish}
+    onToggleSoldOut={(dishId) => requireCloudAdmin(() => handleToggleSoldOut(dishId))}
+    onEditDish={(dish) => requireCloudAdmin(() => setEditingDish(dish))}
+    onDeleteDish={(dishId) => requireCloudAdmin(() => setDeletingDishId(dishId))}
+    onAddDish={() => requireCloudAdmin(() => setAddDishCategory(activeTab === 'snacks' ? 'snacks' : 'main'))}
+    t={t}
+  />
+)}
         {activeTab === 'orders' && <OrdersTab lang={lang} isAdmin={isAdmin && isFirebaseAdmin} adminOrders={Array.isArray(adminOrders) ? adminOrders : []} myOrders={Array.isArray(myOrders) ? myOrders : []} tables={Array.isArray(tables) ? tables : []} dishes={Array.isArray(dishes) ? dishes : []} soundEnabled={soundEnabled} onToggleSound={handleToggleSound} onUpdateStatus={handleUpdateOrderStatus} onFreeTable={handleFreeTable} onResetSummary={handleResetSummary} onGoToMenu={() => setActiveTab('menu')} t={t} />}
         {activeTab === 'comments' && <CommentsTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} comments={Array.isArray(comments) ? comments : []} onAddComment={handleAddComment} t={t} />}
         {activeTab === 'tables' && isAdmin && <TablesTab lang={lang} tables={Array.isArray(tables) ? tables : []} isAdmin={isAdmin} onToggleTableStatus={handleToggleTableStatus} onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))} onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))} t={t} />}
