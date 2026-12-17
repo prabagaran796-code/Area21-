@@ -621,8 +621,8 @@ export default function App() {
             <div className="flex items-center gap-2.5 text-red-400"><Trash2 className="w-5 h-5 shrink-0" /><h3 className="text-sm font-bold">{t.admin.deleteDishTitle}</h3></div>
             <p className="text-xs text-neutral-300 leading-relaxed">{t.admin.deleteDishConfirm}</p>
             <div className="flex items-center justify-end gap-2">
-              <button type="button" onClick={() => setDeletingDishId(null)} className="px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-neutral-300">{t.common.cancel}</button>
-              <button type="button" onClick={handleDeleteDishConfirmed} className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold">{t.common.delete}</button>
+              <button type="button" onClick={() => setDeletingDishId(null)} className="px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-neutral-300">{t.admin.cancel}</button>
+              <button type="button" onClick={handleDeleteDishConfirmed} className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold">{t.admin.delete}</button>
             </div>
           </div>
         </div>
