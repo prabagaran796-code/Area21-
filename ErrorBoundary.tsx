@@ -7,8 +7,15 @@ interface State { hasError: boolean; message: string; isQuotaError: boolean; isS
 
 export class ErrorBoundary extends Component<Props, State> {
   public state: State = { hasError: false, message: '', isQuotaError: false, isSpecificDailyReadQuota: false };
-  public static getDerivedStateFromError(error: Error): State {
+    public static getDerivedStateFromError(error: Error): State {
     const raw = error?.message || 'Unexpected error';
+    if (
+      raw.includes("reading 'cancel'") ||
+      raw.includes('signal is aborted') ||
+      error?.name === 'AbortError'
+    ) {
+      return { hasError: false, message: '', isQuotaError: false, isSpecificDailyReadQuota: false };
+    }
     const isQuotaError = raw.includes('Quota exceeded');
     const isSpecificDailyReadQuota = raw.includes("Quota exceeded for quota metric 'Free daily read units per project (free tier database)'");
     return { hasError: true, message: raw, isQuotaError, isSpecificDailyReadQuota };
