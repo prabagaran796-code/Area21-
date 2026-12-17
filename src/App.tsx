@@ -583,7 +583,20 @@ export default function App() {
     t={t}
   />
 )}
-        {activeTab === 'orders' && <OrdersTab lang={lang} isAdmin={isAdmin && isFirebaseAdmin} adminOrders={Array.isArray(adminOrders) ? adminOrders : []} myOrders={Array.isArray(myOrders) ? myOrders : []} tables={Array.isArray(tables) ? tables : []} dishes={Array.isArray(dishes) ? dishes : []} soundEnabled={soundEnabled} onToggleSound={handleToggleSound} onUpdateStatus={handleUpdateOrderStatus} onFreeTable={handleFreeTable} onResetSummary={handleResetSummary} onGoToMenu={() => setActiveTab('menu')} t={t} />}
+        {activeTab === 'orders' && (
+  <OrdersTab
+    lang={lang}
+    t={t}
+    orders={isAdmin ? (Array.isArray(adminOrders) ? adminOrders : []) : (Array.isArray(myOrders) ? myOrders : [])}
+    myOrderIds={Array.isArray(myOrders) ? myOrders.map((o) => o.id) : []}
+    tables={Array.isArray(tables) ? tables : []}
+    soundEnabled={soundEnabled}
+    isAdmin={isAdmin && isFirebaseAdmin}
+    onToggleSound={handleToggleSound}
+    onUpdateStatus={handleUpdateOrderStatus}
+    onFreeTable={handleFreeTable}
+  />
+)}
         {activeTab === 'comments' && <CommentsTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} comments={Array.isArray(comments) ? comments : []} onAddComment={handleAddComment} t={t} />}
         {activeTab === 'tables' && isAdmin && <TablesTab lang={lang} tables={Array.isArray(tables) ? tables : []} isAdmin={isAdmin} onToggleTableStatus={handleToggleTableStatus} onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))} onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))} t={t} />}
       </main>
