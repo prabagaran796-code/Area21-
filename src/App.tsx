@@ -588,7 +588,17 @@ export default function App() {
         {activeTab === 'tables' && isAdmin && <TablesTab lang={lang} tables={Array.isArray(tables) ? tables : []} isAdmin={isAdmin} onToggleTableStatus={handleToggleTableStatus} onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))} onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))} t={t} />}
       </main>
      <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} isAdmin={isAdmin} openOrdersCount={openOrdersCount} hasReadyCustomerOrder={hasReadyCustomerOrder} t={t} />
-      {orderingDish && <OrderModal lang={lang} dish={orderingDish} tables={Array.isArray(tables) ? tables : []} isCloudCatalogReady={isCloudCatalogReady} onClose={() => setOrderingDish(null)} onConfirm={handleConfirmOrder} t={t} />}
+      {orderingDish && (
+  <OrderModal
+    lang={lang}
+    dish={orderingDish}
+    freeTables={freeTables}
+    isCloudReady={isCloudCatalogReady}
+    onClose={() => setOrderingDish(null)}
+    onConfirmOrder={handleConfirmOrder}
+    t={t}
+  />
+)}
       {showPinModal && <PinModal onClose={() => { setShowPinModal(false); setPendingAction(null); }} onUnlock={handleUnlockPin} t={t} />}
       {(editingDish || addDishCategory) && <DishModal dish={editingDish} defaultCategory={addDishCategory || 'signature'} onClose={() => { setEditingDish(null); setAddDishCategory(null); }} onSave={handleSaveDish} t={t} />}
       {(editingTable || showAddTable) && <TableModal table={editingTable} existingNumbers={(Array.isArray(tables) ? tables : []).map((table) => table.number)} onClose={() => { setEditingTable(null); setShowAddTable(false); }} onSave={handleSaveTable} t={t} />}
