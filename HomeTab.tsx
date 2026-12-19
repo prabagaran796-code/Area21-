@@ -211,8 +211,6 @@ export function HomeTab({
   </button>
           </div>
             </div>
-          </div>
-
           {sortedMyOrders.length === 0 ? (
             <p className="text-xs text-neutral-300 leading-relaxed">
               {t.home.noCustomerOrdersSub}
