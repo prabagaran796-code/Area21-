@@ -193,22 +193,23 @@ export function HomeTab({
                 ? t.home.myOrderStatusTitle
                 : t.home.noCustomerOrdersTitle}
             </h2>
-            <div className="flex items-center gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => onNavigate('menu')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold whitespace-nowrap active:scale-[0.98]"
-              >
-                <span>{t.home.browseMenu}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('snacks')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#16161A] border border-[#FFD700]/35 text-[#FFEA00] text-xs font-bold whitespace-nowrap active:scale-[0.98]"
-              >
-                <Cookie className="w-3.5 h-3.5" />
-                <span>{t.home.browseSnacks}</span>
-              </button>
+           <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+           <button
+          type="button"
+         onClick={() => onNavigate('menu')}
+        className="inline-flex max-w-full items-center gap-1 px-2.5 py-1.5 rounded-lg gold-gradient-bg text-black text-xs font-bold leading-tight whitespace-normal break-words active:scale-[0.98]"
+       >
+       <span>{t.home.browseMenu}</span>
+      </button>
+     <button
+    type="button"
+    onClick={() => onNavigate('snacks')}
+    className="inline-flex max-w-full items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#161616] border border-[#FFD700]/35 text-[#FFEA00] text-xs font-bold leading-tight whitespace-normal break-words active:scale-[0.98]"
+    >
+    <Cookie className="w-3.5 h-3.5 shrink-0" />
+    <span>{t.home.browseSnacks}</span>
+  </button>
+          </div>
             </div>
           </div>
 
