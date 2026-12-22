@@ -642,4 +642,9 @@ export async function addCommentInFirestore(
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `comments/${commentId}`);
   }
+} 
+export async function deleteCommentInFirestore(commentId: string): Promise<void> {
+  if (!commentId) return;
+  await deleteDoc(doc(db, 'comments', commentId));
 }
+
