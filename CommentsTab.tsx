@@ -107,7 +107,7 @@ ${dish.name?.si ?? ''}`.toLowerCase();
           />
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={text}
@@ -120,7 +120,7 @@ ${dish.name?.si ?? ''}`.toLowerCase();
           />
           <button
             type="submit"
-            className="h-[42px] px-4 rounded-xl gold-gradient-bg text-black text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 active:scale-[0.98] transition-transform"
+            className="min-h-[42px] w-full sm:w-auto px-4 rounded-xl gold-gradient-bg text-black text-xs sm:text-sm font-bold leading-tight whitespace-normal break-words text-center active:scale-[0.98] transition-transform"
           >
             {t.comments.postComment}
           </button>
@@ -156,7 +156,7 @@ ${dish.name?.si ?? ''}`.toLowerCase();
                   <button
                     type="button"
                     onClick={() => setSelectedDishId(dish.id)}
-                    className="text-[11px] font-semibold text-[#FFEA00] hover:underline whitespace-nowrap shrink-0"
+                    className="text-[11px] font-semibold text-[#FFEA00] hover:underline leading-tight whitespace-normal break-words text-right shrink-0 max-w-[45%]"
                   >
                     + {t.comments.postComment}
                   </button>
