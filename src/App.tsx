@@ -20,7 +20,8 @@ import { INITIAL_COMMENTS, INITIAL_DISHES, INITIAL_TABLES } from '../initialData
 import { playLuxuryChime } from '../sound';
 import { auth, googleProvider } from '../firebase';
 import {
-  addCommentInFirestore,
+  addCommentInFirestore, 
+  deleteCommentInFirestore,
   deleteDishInFirestore,
   placeOrderInFirestore,
   resetDayOrdersInFirestore,
@@ -124,6 +125,7 @@ export default function App() {
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
   const [addDishCategory, setAddDishCategory] = useState<DishCategory | null>(null);
   const [deletingDishId, setDeletingDishId] = useState<string | null>(null);
+  const [deletingCommentId, setDeletingCommentId] = useState<string | null>(null);
   const [editingTable, setEditingTable] = useState<TableItem | null>(null);
   const [showAddTable, setShowAddTable] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -460,8 +462,22 @@ export default function App() {
       const msg = err instanceof Error ? err.message : String(err);
       showToast(msg || 'Delete failed');
     }
+  };   const handleDeleteCommentConfirmed = async () => {
+    if (!deletingCommentId) return;
+    if (!isAdmin || !isFirebaseAdmin || !authUser) {
+      showToast(t.admin.cloudRequiredTitle);
+      return;
+    }
+    try {
+      await deleteCommentInFirestore(deletingCommentId);
+      setDeletingCommentId(null);
+      showToast('Comment deleted');
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      showToast(msg || 'Delete failed');
+    }
   };
-  const handleAddComment = async (dishId: string, author: string, text: string) => {
+   const handleAddComment = async (dishId: string, author: string, text: string) => {
     if (!isCloudCatalogReady) { showToast(t.admin.catalogPendingSub); return; }
     try {
       await addCommentInFirestore(dishId, author, text);
@@ -597,7 +613,19 @@ export default function App() {
     onFreeTable={handleFreeTable}
   />
 )}
-        {activeTab === 'comments' && <CommentsTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} comments={Array.isArray(comments) ? comments : []} onAddComment={handleAddComment} t={t} />}
+              {activeTab === 'comments' && (
+          <CommentsTab
+            lang={lang}
+            dishes={Array.isArray(dishes) ? dishes : []}
+            comments={Array.isArray(comments) ? comments : []}
+            onAddComment={handleAddComment}
+            canDeleteComment={Boolean(isAdmin && isFirebaseAdmin && authUser)}
+            onRequestDeleteComment={(commentId) =>
+              requireCloudAdmin(() => setDeletingCommentId(commentId))
+            }
+            t={t}
+          />
+        )}
         {activeTab === 'tables' && isAdmin && <TablesTab lang={lang} tables={Array.isArray(tables) ? tables : []} isAdmin={isAdmin} onToggleTableStatus={handleToggleTableStatus} onEditTable={(table) => requireCloudAdmin(() => setEditingTable(table))} onAddTable={() => requireCloudAdmin(() => setShowAddTable(true))} t={t} />}
       </main>
      <BottomNav activeTab={activeTab} onSelectTab={handleSelectTab} isAdmin={isAdmin} openOrdersCount={openOrdersCount} hasReadyCustomerOrder={hasReadyCustomerOrder} t={t} />
@@ -628,6 +656,35 @@ export default function App() {
         </div>
       )}
     </div>
-  );
+      {deletingCommentId && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-[#121216] border border-red-500/50 rounded-2xl p-4 space-y-4">
+            <div className="flex items-center gap-2.5 text-red-400">
+              <Trash2 className="w-5 h-5 shrink-0" />
+              <h3 className="text-sm font-bold">{t.admin.delete}</h3>
+            </div>
+            <p className="text-xs text-neutral-300 leading-relaxed">
+              Delete this taste comment permanently?
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeletingCommentId(null)}
+                className="px-3 py-1.5 rounded-lg border border-neutral-700 text-xs font-semibold text-neutral-300"
+              >
+                {t.admin.cancel}
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteCommentConfirmed}
+                className="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-bold"
+              >
+                {t.admin.delete}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+  ); 
               }
         
