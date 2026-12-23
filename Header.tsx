@@ -47,8 +47,8 @@ export function Header({ lang, onChangeLang, isAdmin, onAdminToggle, t }: Header
       <header className="sticky top-0 z-40 w-full h-[54px] bg-black/95 backdrop-blur-md border-b border-[#FFD700]/25 px-3 sm:px-5 flex items-center justify-between gap-2">
         <div className="flex items-center shrink-0">
                   <img
-            src="/logo.png"
-            alt={t.brand || 'AREA 21'}
+                        src={logoImg}
+                     alt={t.brand || 'AREA 21'}
             className="h-10 w-10 sm:h-11 sm:w-11 rounded-full object-contain bg-black p-0.5 ring-1 ring-[#FFD700]/70 shadow-sm"
           />
          </div>
