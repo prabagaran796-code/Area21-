@@ -586,7 +586,20 @@ export default function App() {
             </button>
           </section>
         )}
-       {activeTab === 'home' && <HomeTab lang={lang} dishes={Array.isArray(dishes) ? dishes : []} freeTablesCount={freeTables.length} openOrdersCount={openOrdersCount} isAdmin={isAdmin} isCloudCatalogReady={isCloudCatalogReady} onSelectDish={setOrderingDish} onGoToMenu={() => setActiveTab('menu')} onGoToTables={() => handleSelectTab('tables')} onGoToOrders={() => setActiveTab('orders')} t={t} />}
+       {activeTab === 'home' && (
+  <HomePage
+    lang={lang}
+    userName={authUser?.displayName}
+    dishes={Array.isArray(dishes) ? dishes : []}
+    onChangeLang={(nextLang) => setLang(nextLang as Language)}
+    onViewMenu={() => setActiveTab('menu')}
+    onOrderFood={() => setActiveTab('menu')}
+    onMyOrders={() => setActiveTab('orders')}
+    onFavorites={() => setActiveTab('menu')}
+    onContact={() => setActiveTab('comments')}
+  />
+)}
+
       {(activeTab === 'menu' || activeTab === 'snacks') && (
   <MenuTab
     category={activeTab === 'snacks' ? 'snacks' : 'main'}
