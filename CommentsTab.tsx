@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MessageSquarePlus, Search } from 'lucide-react';
+import { MessageSquarePlus, Search, Trash2 } from 'lucide-react';
 import { Dish, Language, TasteComment } from '../types';
 import { formatTimeAgo, getLocalizedValue, Translations } from '../i18n';
 
@@ -9,7 +9,9 @@ interface CommentsTabProps {
   dishes: Dish[];
   comments: TasteComment[];
   onAddComment: (dishId: string, author: string, text: string) => void;
-}
+    canDeleteComment?: boolean;
+  onRequestDeleteComment?: (commentId: string) => void;
+  }
 
 export function CommentsTab({
   lang,
@@ -17,7 +19,9 @@ export function CommentsTab({
   dishes,
   comments,
   onAddComment,
-}: CommentsTabProps) {
+    canDeleteComment = false,
+  onRequestDeleteComment,
+  }: CommentsTabProps) {
   const [search, setSearch] = useState('');
   const [selectedDishId, setSelectedDishId] = useState('');
     const [error, setError] = useState('');
@@ -168,12 +172,25 @@ ${dish.name?.si ?? ''}`.toLowerCase();
                   <ul className="divide-y divide-[#FFD700]/10">
                     {dishComments.map((c) => (
                       <li key={c.id} className="py-1.5 first:pt-0 last:pb-0 space-y-0.5">
-                        <div className="flex items-center justify-between text-[11px] text-neutral-400">
+                        <div className="flex items-center justify-between gap-2 text-[11px] text-neutral-400">
                           <span className="font-semibold text-neutral-200">
                             {String(c.author ?? '').trim() || t.comments.anonymous}
                           </span>
-      {formatTimeAgo(Number(c.createdAt || 0))}
-                 </div>
+                              <div className="flex items-center gap-1.5 shrink-0">
+                          <span>{formatTimeAgo(Number(c.createdAt || 0))}</span>
+                          {canDeleteComment && onRequestDeleteComment && (
+                            <button
+                              type="button"
+                              onClick={() => onRequestDeleteComment(c.id)}
+                              aria-label={t.admin.delete}
+                              title={t.admin.delete}
+                              className="p-1 rounded-md text-red-400 hover:bg-red-500/15 hover:text-red-300 transition-colors"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
                         <p className="text-xs text-neutral-300 leading-snug">{c.text}</p>
                       </li>
                     ))}
