@@ -47,6 +47,7 @@ import { OrdersTab } from '../OrdersTab';
 import { CommentsTab } from '../CommentsTab';
 import { TablesTab } from '../TablesTab';
 import { DishModal, PinModal, TableModal } from '../AdminModals';
+import { HomePage } from '../HomePage';
 
 const STORAGE_KEYS = {
   lang: 'area21_lang_v1',
