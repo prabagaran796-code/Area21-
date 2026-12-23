@@ -525,6 +525,7 @@ export default function App() {
   const hasReadyCustomerOrder = safeMyOrders.some((order) => order.status === 'ready');
 
   return (
+    <>
     <div className="min-h-[100dvh] w-full bg-black text-neutral-100 flex flex-col">
       <Header lang={lang} onChangeLang={setLang} isAdmin={isAdmin} onAdminToggle={handleAdminToggle} t={t} />
       {toastMessage && (
@@ -685,6 +686,7 @@ export default function App() {
           </div>
         </div>
       )}
+      <>
   ); 
               }
         
