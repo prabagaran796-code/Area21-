@@ -1,8 +1,18 @@
 import type { HomeDishItem } from './homeTypes';
+import type { AppLang } from './homeTypes';
 
 interface TodaySpecialSectionProps {
   dishes: HomeDishItem[];
   onSelectDish?: (dish: HomeDishItem) => void;
+  }
+function safeText(val: unknown, lang: AppLang, fallback = ''): string {
+  if (typeof val === 'string' || typeof val === 'number') return String(val);
+  if (val && typeof val === 'object') {
+    const obj = val as Record<string, unknown>;
+    const pick = obj[lang] ?? obj.en ?? obj.ta ?? obj.si;
+    if (typeof pick === 'string' || typeof pick === 'number') return String(pick);
+  }
+  return fallback;
 }
 
 export function TodaySpecialSection({ dishes, onSelectDish }: TodaySpecialSectionProps) {
@@ -22,7 +32,7 @@ export function TodaySpecialSection({ dishes, onSelectDish }: TodaySpecialSectio
               {dish.imageUrl ? (
                 <img
                   src={dish.imageUrl}
-                  alt={dish.name}
+                  alt={safeText(dish.name, 'en', 'Dish')}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -37,7 +47,7 @@ export function TodaySpecialSection({ dishes, onSelectDish }: TodaySpecialSectio
               )}
             </div>
             <div className="p-2.5">
-              <p className="truncate text-xs font-medium text-white">{dish.name}</p>
+               <p className="truncate text-xs font-medium text-white">{safeText(dish.name, 'en', 'Dish')}</p> 
               {typeof dish.price === 'number' && (
                 <p className="mt-1 text-xs text-[#d4af37]">Rs. {dish.price}</p>
               )}
