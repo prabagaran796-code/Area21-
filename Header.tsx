@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Lock, Unlock } from 'lucide-react';
 import { Language } from './types';
 import { Translations } from './i18n';
+import logoImg from './logo.png';
 
 interface HeaderProps {
   lang: Language;
