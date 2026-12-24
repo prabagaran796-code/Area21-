@@ -31,6 +31,7 @@ export function HomePage(props: HomePageProps) {
       />
       <MyMomentSection lang={props.lang} value={moment} onChange={setMoment} />
       <QuickActions
+                lang={props.lang}
         onViewMenu={props.onViewMenu}
         onOrderFood={props.onOrderFood}
         onMyOrders={props.onMyOrders}
