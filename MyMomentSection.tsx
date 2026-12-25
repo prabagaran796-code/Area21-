@@ -4,7 +4,7 @@ const MOMENTS: MomentOption[] = [
   {
     id: "happy",
     emoji: "☀️",
-    label: { ta: "Happy", si: "Happy", en: "Happy" },
+    label: { ta: "மகிழ்ச்சி", si: "Happy", en: "Happy" },
     note: {
       ta: "உங்க புன்னகையோட இன்னைக்கு இன்னும் சிறப்பா இருக்கும்.",
       si: "ඔබේ සිනහවත් සමඟ අද තවත් විශේෂයි.",
@@ -14,7 +14,7 @@ const MOMENTS: MomentOption[] = [
   {
     id: "relax",
     emoji: "☕",
-    label: { ta: "Relax", si: "Relax", en: "Relax" },
+    label: { ta: "நிதானம்", si: "Relax", en: "Relax" },
     note: {
       ta: "அவசரம் வேண்டாம் — நிதானமா சாப்பிடலாம்.",
       si: "හදිසි නැහැ — සැහැල්ලුවෙන් ඉන්න.",
@@ -24,7 +24,7 @@ const MOMENTS: MomentOption[] = [
   {
     id: "quiet",
     emoji: "🕯️",
-    label: { ta: "Quiet Time", si: "Quiet Time", en: "Quiet Time" },
+    label: { ta: "அமைதி", si: "Quiet Time", en: "Quiet Time" },
     note: {
       ta: "அமைதியான ஒரு சின்ன இடைவேளை உங்களுக்காக.",
       si: "ඔබ වෙනුවෙන් නිහඬ විවේකයක්.",
@@ -34,7 +34,7 @@ const MOMENTS: MomentOption[] = [
   {
     id: "family",
     emoji: "👨‍👩‍👧‍👦",
-    label: { ta: "Family Time", si: "Family Time", en: "Family Time" },
+    label: { ta: "குடும்ப நேரம்", si: "Family Time", en: "Family Time" },
     note: {
       ta: "குடும்பத்தோட பகிர்ந்துக்க நல்ல உணவுகள்.",
       si: "පවුලේ අය සමඟ බෙදාගන්න රසවත් කෑම.",
@@ -44,7 +44,7 @@ const MOMENTS: MomentOption[] = [
   {
     id: "friends",
     emoji: "🥂",
-    label: { ta: "Friends Time", si: "Friends Time", en: "Friends Time" },
+    label: { ta: "நண்பர்கள்", si: "Friends Time", en: "Friends Time" },
     note: {
       ta: "கதைகளும் சுவையும் சேரட்டும்.",
       si: "කතාබහයි රසයි එකට.",
@@ -54,9 +54,21 @@ const MOMENTS: MomentOption[] = [
 ];
 
 const MOMENT_UI = {
-  en: { title: "My Moment", clear: "Clear" },
-  ta: { title: "சொகுசான இடம்", clear: "அழி" },
-  si: { title: "මගේ මොහොත", clear: "මකන්න" },
+  en: {
+    title: "My Moment",
+    clear: "Clear",
+    reassurance: "No rush at all — settle in and enjoy your space.",
+  },
+  ta: {
+    title: "சொகுசான இடம்",
+    clear: "அழி",
+    reassurance: "அவசரம் எதுவும் இல்லை — நிதானமாக அமர்ந்து உங்கள் நேரத்தை ரசியுங்கள்.",
+  },
+  si: {
+    title: "මගේ මොහොත",
+    clear: "මකන්න",
+    reassurance: "කිසිම හදිස්සියක් නැහැ — සැහැල්ලුවෙන් ඉඳගෙන ඔබේ වේලාව විඳින්න.",
+  },
 } as const;
 
 interface MyMomentSectionProps {
@@ -74,14 +86,16 @@ export function MyMomentSection({
   const t = MOMENT_UI[lang as keyof typeof MOMENT_UI] ?? MOMENT_UI.en;
 
   return (
-    <section className="space-y-3 rounded-2xl border border-neutral-800 bg-[#111111] p-4">
+    <section className="space-y-3 rounded-3xl border border-[#d4af37]/30 bg-gradient-to-b from-[#17140d] to-[#0b0b0b] p-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-[#d4af37]">{t.title}</h2>
+        <h2 className="text-sm font-semibold tracking-wide text-[#d4af37]">
+          {t.title}
+        </h2>
         {value && (
           <button
             type="button"
             onClick={() => onChange(null)}
-            className="text-xs text-neutral-400 underline"
+            className="text-xs text-[#d4af37]/80 underline underline-offset-2 hover:text-[#d4af37]"
           >
             {t.clear}
           </button>
@@ -91,28 +105,31 @@ export function MyMomentSection({
       <div className="flex flex-wrap gap-2.5">
         {MOMENTS.map((m) => {
           const selected = value === m.id;
+          const label = m.label[lang as keyof typeof m.label] ?? m.label.en;
           return (
             <button
               key={m.id}
               type="button"
+              aria-pressed={selected}
               onClick={() => onChange(selected ? null : m.id)}
-              className={`rounded-full px-3.5 py-1.5 text-xs transition ${
+              className={`rounded-full px-3.5 py-1.5 text-xs transition focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#d4af37] ${
                 selected
-                  ? "bg-[#d4af37] font-semibold text-[#090909]"
-                  : "border border-neutral-700 bg-[#181818] text-neutral-200"
+                  ? "bg-gradient-to-r from-[#e5c158] to-[#d4af37] font-semibold text-[#090909] shadow-[0_0_12px_rgba(212,175,55,0.25)]"
+                  : "border border-[#d4af37]/25 bg-[#14120d] text-neutral-200 hover:border-[#d4af37]/60"
               }`}
             >
-              {m.emoji} {m.label[lang]}
+              <span className="mr-1">{m.emoji}</span>
+              {label}
             </button>
           );
         })}
       </div>
 
-      {active && (
-        <p className="rounded-xl bg-[#18150e] px-3 py-2 text-xs text-neutral-200">
-          {active.note[lang]}
-        </p>
-      )}
+      <div className="rounded-xl border border-[#d4af37]/15 bg-[#14110b]/90 px-3 py-2 text-xs text-neutral-300">
+        {active
+          ? active.note[lang as keyof typeof active.note] ?? active.note.en
+          : t.reassurance}
+      </div>
     </section>
   );
 }
