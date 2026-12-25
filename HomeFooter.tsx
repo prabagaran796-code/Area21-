@@ -27,17 +27,18 @@ interface HomeFooterProps {
 }
 
 export function HomeFooter({ lang = "en", onContact }: HomeFooterProps) {
-  const t = FOOTER_TEXT[lang] ?? FOOTER_TEXT.en;
+  const t =
+    FOOTER_TEXT[lang as keyof typeof FOOTER_TEXT] ?? FOOTER_TEXT.en;
   const year = new Date().getFullYear();
 
   return (
     <footer className="mt-4 space-y-2 border-t border-[#d4af37]/20 pt-4 pb-6 text-center text-xs text-neutral-400">
-      <p>{t.thanks}</p>
+      <p className="text-neutral-300">{t.thanks}</p>
       {onContact && (
         <button
           type="button"
           onClick={onContact}
-          className="text-[11px] font-medium text-[#d4af37] underline underline-offset-4 hover:text-[#ffe680]"
+          className="rounded text-[11px] font-medium text-[#d4af37] underline underline-offset-4 transition hover:text-[#ffe680] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#d4af37]"
         >
           {t.contact}
         </button>
