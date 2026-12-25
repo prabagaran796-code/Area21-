@@ -27,8 +27,7 @@ interface HomeFooterProps {
 }
 
 export function HomeFooter({ lang = "en", onContact }: HomeFooterProps) {
-  const t =
-    FOOTER_TEXT[lang as keyof typeof FOOTER_TEXT] ?? FOOTER_TEXT.en;
+  const t = FOOTER_TEXT[lang as keyof typeof FOOTER_TEXT] ?? FOOTER_TEXT.en;
   const year = new Date().getFullYear();
 
   return (
@@ -49,3 +48,4 @@ export function HomeFooter({ lang = "en", onContact }: HomeFooterProps) {
     </footer>
   );
 }
+
