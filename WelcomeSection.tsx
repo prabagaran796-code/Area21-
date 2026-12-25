@@ -1,4 +1,11 @@
-const WELCOME_TEXT = {
+import type { AppLang } from "./homeTypes";
+
+interface WelcomeSectionProps {
+  lang: AppLang;
+  userName?: string | null;
+  onChangeLang?: (lang: AppLang) => void;
+}
+ const WELCOME_TEXT = {
   en: {
     tagline: "TASTE THE AREA",
     hi: (name: string) => `Hi ${name}, `,
@@ -24,7 +31,8 @@ const WELCOME_TEXT = {
 
 export function WelcomeSection({ lang, userName, onChangeLang }: WelcomeSectionProps) {
   const t = WELCOME_TEXT[lang as keyof typeof WELCOME_TEXT] ?? WELCOME_TEXT.en;
-  const greeting = userName ? t.hi(userName) : "";
+  const cleanName = userName?.trim();
+const greeting = cleanName ? t.hi(cleanName) : "";
 
   return (
     <section className="rounded-3xl border border-[#d4af37]/30 bg-gradient-to-b from-[#17140d] to-[#0b0b0b] p-6 text-center">
