@@ -39,8 +39,8 @@ export function HomePage(props: HomePageProps) {
         onContact={props.onContact}
       />
      <TodaySpecialSection lang={props.lang} dishes={props.dishes} onSelectDish={props.onSelectDish} />
+            <HomeFooter lang={props.lang} onContact={props.onContact} />
       
-      <HomeFooter />
     </div>
   );
 }
