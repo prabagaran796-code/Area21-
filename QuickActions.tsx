@@ -83,24 +83,24 @@ export function QuickActions({
         type="button"
         onClick={onMyOrders}
         className="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-[#d4af37]/30 bg-[#141414] px-3.5 py-3 text-left text-sm text-white transition hover:border-[#d4af37]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#d4af37] active:scale-[0.98]"
-       >
+      >
         <span className="flex min-w-0 items-center gap-2">
           <ClipboardList className="h-4 w-4 shrink-0 text-[#d4af37]" />
           <span className="truncate">{t.myOrders}</span>
         </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]/80" />
       </button>
 
       <button
         type="button"
         onClick={onFavorites}
- className="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-[#d4af37]/30 bg-[#141414] px-3.5 py-3 text-left text-sm text-white transition hover:border-[#d4af37]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#d4af37] active:scale-[0.98]"
+        className="flex min-w-0 items-center justify-between gap-2 rounded-2xl border border-[#d4af37]/30 bg-[#141414] px-3.5 py-3 text-left text-sm text-white transition hover:border-[#d4af37]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#d4af37] active:scale-[0.98]"
       >
         <span className="flex min-w-0 items-center gap-2">
           <Heart className="h-4 w-4 shrink-0 text-[#d4af37]" />
           <span className="truncate">{t.myFavorites}</span>
         </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-neutral-400" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-[#d4af37]/80" />
       </button>
 
       <button
