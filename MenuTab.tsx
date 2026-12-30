@@ -37,6 +37,7 @@ function DishImage({ src, alt }: { src?: string; alt: string }) {
 
   return (
     <img
+      key={src}
       src={src}
       alt={alt}
       referrerPolicy="no-referrer"
