@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Delete, Lock, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Delete, Lock, Upload, X } from 'lucide-react';
 import { Dish, DishBadge, DishCategory, TableItem } from './types';
 import { Translations } from './i18n';
 
@@ -48,7 +48,7 @@ export function PinModal({ t, onClose, onUnlock }: PinModalProps) {
         </div>
         <p className="text-xs text-neutral-300 leading-snug">{t.admin.enterPinSubtitle}</p>
         <form onSubmit={handleSubmit} className="space-y-3">
-          <div class="flex items-center justify-center gap-3 py-1">
+          <div className="flex items-center justify-center gap-3 py-1">
             {[0, 1, 2, 3].map((idx) => <div key={idx} className={`w-4 h-4 rounded-full border transition-colors ${idx < pin.length ? 'bg-[#FFEA00] border-[#FFEA00]' : 'bg-black border-[#FFD700]/40'}`} />)}
           </div>
           {error && <p className="text-xs text-center font-semibold text-red-400">{t.admin.wrongPin}</p>}
@@ -70,6 +70,7 @@ interface DishModalProps {
   initialDish?: Dish | null;
   defaultCategory: DishCategory;
   onClose: () => void;
+  onUploadImage?: (file: File) => Promise<string>;
   onSave: (dishData: {
     id?: string;
     category: DishCategory;
@@ -82,11 +83,35 @@ interface DishModalProps {
     descSi: string;
     price: number;
     image: string;
-  }) => void;
+  }) => Promise<void> | void;
+}
+
+async function compressImageFile(file: File, maxSize = 800, quality = 0.78): Promise<File> {
+  if (!file.type.startsWith('image/')) return file;
+  const bitmap = await createImageBitmap(file);
+  const scale = Math.min(1, maxSize / Math.max(bitmap.width, bitmap.height));
+  const width = Math.round(bitmap.width * scale);
+  const height = Math.round(bitmap.height * scale);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return file;
+
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close?.();
+
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, 'image/jpeg', quality)
+  );
+  if (!blob) return file;
+
+  return new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' });
 }
 
 export function DishModal(props: DishModalProps) {
-  const { t, dish, initialDish, defaultCategory, onClose, onSave } = props;
+  const { t, dish, initialDish, defaultCategory, onClose, onUploadImage, onSave } = props;
   const initial = dish ?? initialDish ?? null;
   const [category, setCategory] = useState<DishCategory>(initial?.category || defaultCategory);
   const [badge, setBadge] = useState<DishBadge | ''>(initial?.badge || '');
@@ -99,11 +124,78 @@ export function DishModal(props: DishModalProps) {
   const [price, setPrice] = useState(initial ? String(initial.price) : '');
   const [image, setImage] = useState(initial?.image || '');
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string>(initial?.image || '');
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploadError('');
+
+    try {
+      const compressed = await compressImageFile(file);
+      if (previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+      const localPreview = URL.createObjectURL(compressed);
+      setSelectedFile(compressed);
+      setPreviewUrl(localPreview);
+    } catch {
+      setUploadError('Photo preview failed. Try another image.');
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    if (previewUrl.startsWith('blob:')) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(null);
+    setPreviewUrl('');
+    setImage('');
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const numericPrice = parseFloat(price);
     if (!nameEn.trim() || Number.isNaN(numericPrice) || numericPrice <= 0) return;
-    onSave({ id: initial?.id, category, badge: badge || undefined, nameEn: nameEn.trim(), nameTa: nameTa.trim() || nameEn.trim(), nameSi: nameSi.trim() || nameEn.trim(), descEn: descEn.trim(), descTa: descTa.trim() || descEn.trim(), descSi: descSi.trim() || descEn.trim(), price: numericPrice, image: image.trim() });
+
+    setUploading(true);
+    setUploadError('');
+    try {
+      let finalImage = image.trim();
+      if (selectedFile) {
+        if (!onUploadImage) {
+          throw new Error('Upload handler not connected');
+        }
+        finalImage = await onUploadImage(selectedFile);
+      }
+
+      await onSave({
+        id: initial?.id,
+        category,
+        badge: badge || undefined,
+        nameEn: nameEn.trim(),
+        nameTa: nameTa.trim() || nameEn.trim(),
+        nameSi: nameSi.trim() || nameEn.trim(),
+        descEn: descEn.trim(),
+        descTa: descTa.trim() || descEn.trim(),
+        descSi: descSi.trim() || descEn.trim(),
+        price: numericPrice,
+        image: finalImage,
+      });
+    } catch {
+      setUploadError('Photo upload failed. Please try again.');
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -119,8 +211,44 @@ export function DishModal(props: DishModalProps) {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div className="space-y-1"><label className="block text-xs font-semibold text-neutral-300">{t.menu.dishNameTa}</label><input type="text" value={nameTa} onChange={(event) => setNameTa(event.target.value)} className="w-full h-[40px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/20 text-sm text-white" /></div><div className="space-y-1"><label className="block text-xs font-semibold text-neutral-300">{t.menu.dishNameSi}</label><input type="text" value={nameSi} onChange={(event) => setNameSi(event.target.value)} className="w-full h-[40px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/20 text-sm text-white" /></div></div>
           <div className="space-y-1"><label className="block text-xs font-semibold text-neutral-300">{t.menu.dishDescLabel}</label><input type="text" value={descEn} onChange={(event) => setDescEn(event.target.value)} className="w-full h-[40px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/20 text-sm text-white" /></div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5"><div className="space-y-1"><label className="block text-xs font-semibold text-neutral-300">{t.menu.dishDescTa}</label><input type="text" value={descTa} onChange={(event) => setDescTa(event.target.value)} className="w-full h-[40px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/20 text-sm text-white" /></div><div className="space-y-1"><label className="block text-xs font-semibold text-neutral-300">{t.menu.dishDescSi}</label><input type="text" value={descSi} onChange={(event) => setDescSi(event.target.value)} className="w-full h-[40px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/20 text-sm text-white" /></div></div>
-          <div className="space-y-1"><label className="block text-xs font-semibold text-neutral-300">{t.menu.imageUrlLabel}</label><input type="text" value={image} onChange={(event) => setImage(event.target.value)} placeholder="/src/assets/images/..." className="w-full h-[40px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/20 text-sm text-white" /></div>
-          <button type="submit" className="w-full h-[46px] rounded-xl gold-gradient-bg text-black font-extrabold text-sm">{t.menu.saveDish}</button>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-neutral-300">{t.menu.imageUrlLabel}</label>
+              <div className="flex items-center gap-2">
+                <input ref={fileInputRef} type="file" accept="image/*" onChange={handleFileChange} className="hidden" />
+                <button type="button" onClick={() => fileInputRef.current?.click()} className="h-8 px-3 rounded-lg bg-[#161619] border border-[#FFD700]/35 text-xs font-bold text-[#FFD700] flex items-center gap-1.5">
+                  <Upload className="w-3.5 h-3.5" />
+                  Upload Photo
+                </button>
+                {previewUrl && (
+                  <button type="button" onClick={handleRemovePhoto} className="h-8 px-2.5 rounded-lg bg-red-950/60 border border-red-500/40 text-xs font-semibold text-red-300">
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+            {previewUrl && (
+              <div className="w-full h-36 rounded-xl overflow-hidden border border-[#FFD700]/25 bg-[#131317]">
+                <img src={previewUrl} alt="Dish preview" className="w-full h-full object-cover" />
+              </div>
+            )}
+            <input
+              type="text"
+              value={image}
+              onChange={(event) => {
+                setImage(event.target.value);
+                if (!selectedFile) setPreviewUrl(event.target.value);
+              }}
+              placeholder="/src/assets/images/..."
+              className="w-full h-[40px] px-3 rounded-xl bg-[#131317] border border-[#FFD700]/20 text-sm text-white"
+            />
+            {uploadError && <p className="text-xs font-semibold text-red-400">{uploadError}</p>}
+          </div>
+
+          <button type="submit" disabled={uploading} className="w-full h-[46px] rounded-xl gold-gradient-bg text-black font-extrabold text-sm disabled:opacity-60">
+            {uploading ? 'Uploading...' : t.menu.saveDish}
+          </button>
         </form>
       </div>
     </div>
@@ -144,7 +272,6 @@ export function TableModal(props: TableModalProps) {
   const [error, setError] = useState('');
 
   const handleSubmit = (event: React.FormEvent) => {
-    event.preventEvent?.();
     event.preventDefault();
     const num = parseInt(tableNumber, 10);
     const seatCount = parseInt(seats, 10);
