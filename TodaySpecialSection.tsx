@@ -97,7 +97,9 @@ export function TodaySpecialSection({
           const title = safeText(dish.name, lang, t.fallbackDish);
           const priceText = formatPrice(dish.price);
           const canOrder = Boolean(onSelectDish && !dish.soldOut);
-
+          const d = dish as HomeDishItem & { image?: string; photoUrl?: string };
+          const imageSrc = d.imageUrl || d.image || d.photoUrl || "";
+      
           return (
             <div
               key={dish.id}
@@ -105,18 +107,21 @@ export function TodaySpecialSection({
             >
               <div>
                 <div className="relative h-32 w-full bg-[#1b1b1b]">
-                  {dish.imageUrl ? (
+                                  {imageSrc ? (
                     <img
-                      src={dish.imageUrl}
+                      src={imageSrc}
                       alt={title}
                       className="h-full w-full object-cover"
+                      onError={(e) => {
+                        e.currentTarget.style.display = "none";
+                      }}
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-xs text-neutral-500">
                       AREA 21
                     </div>
                   )}
-
+ 
                   {dish.soldOut ? (
                     <span className="absolute top-2 right-2 rounded bg-red-600/90 px-2 py-0.5 text-[10px] font-bold text-white">
                       {t.soldOut}
