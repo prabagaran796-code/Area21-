@@ -529,7 +529,8 @@ export async function saveDishInFirestore(data: {
       si: data.descSi,
     }),
     price: Math.min(1000000, Math.max(1, Number(data.price) || 1)),
-    image: clampText(data.image || '', 1000),
+    image: clampText(data.image || '', 950_000),
+    
     updatedAt: serverTimestamp(),
   };
 
