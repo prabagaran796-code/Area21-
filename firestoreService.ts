@@ -392,7 +392,9 @@ export async function placeOrderInFirestore(payload: {
   customerName?: string;
   customerPhone?: string;
   pickupNote?: string;
-}): Promise<string> {
+    lang?: Language;
+  fcmToken?: string;
+    }): Promise<string> {
   const orderId = generateUnguessableOrderId();
   const safeQty = Math.min(50, Math.max(1, Math.round(payload.quantity)));
   const safeAddOns = payload.addOns.slice(0, 10).map((a) => ({
@@ -437,7 +439,12 @@ export async function placeOrderInFirestore(payload: {
       fullOrderDoc.pickupNote = cleanNote;
     }
   }
-
+const safeLang = payload.lang && ['en', 'ta', 'si'].includes(payload.lang) ? payload.lang : 'en';
+fullOrderDoc.lang = safeLang;
+if (payload.fcmToken) {
+  fullOrderDoc.fcmToken = clampText(payload.fcmToken, 500);
+}
+  
   try {
     const batch = writeBatch(db);
     batch.set(doc(db, 'orders', orderId), fullOrderDoc);
