@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import type { HomeDishItem } from "./homeTypes";
 import type { AppLang } from "./homeTypes";
 
@@ -60,6 +61,98 @@ function formatPrice(price: unknown): string {
   return `Rs. ${price.toLocaleString("en-US")}`;
 }
 
+interface SpecialDishCardProps {
+  dish: HomeDishItem;
+  lang: AppLang;
+  t: (typeof SECTION_TEXT)["en"];
+  onSelectDish?: (dish: HomeDishItem) => void;
+}
+function SpecialDishCard({ dish, lang, t, onSelectDish }: SpecialDishCardProps) {
+  const title = safeText(dish.name, lang, t.fallbackDish);
+  const priceText = formatPrice(dish.price);
+  const canOrder = Boolean(onSelectDish && !dish.soldOut);
+  const d = dish as HomeDishItem & { image?: string; photoUrl?: string };
+  const imageSrc = d.imageUrl || d.image || d.photoUrl || "";
+
+  const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+    setFailed(false);
+  }, [imageSrc]);
+
+  const showImage = Boolean(imageSrc) && !failed;
+
+  return (
+    <div className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#d4af37]/25 bg-[#121212]">
+      <div>
+        <div className="relative h-32 w-full bg-[#1b1b1b]">
+          {!loaded && (
+            <div className="absolute inset-0 animate-pulse bg-[#222222]" />
+          )}
+
+          {showImage ? (
+            <img
+              src={imageSrc}
+              alt={title}
+              loading="eager"
+              decoding="async"
+              onLoad={() => setLoaded(true)}
+              onError={() => {
+                setFailed(true);
+                setLoaded(true);
+              }}
+              className={`h-full w-full object-cover transition-opacity duration-200 ${
+                loaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ) : (
+            <div className="relative flex h-full w-full items-center justify-center text-xs text-neutral-500">
+              AREA 21
+            </div>
+          )}
+
+          {dish.soldOut ? (
+            <span className="absolute top-2 right-2 rounded bg-red-600/90 px-2 py-0.5 text-[10px] font-bold text-white">
+              {t.soldOut}
+            </span>
+          ) : (
+            <span className="absolute top-2 left-2 rounded bg-[#b8860b]/90 px-2 py-0.5 text-[10px] font-semibold text-white">
+              {t.specialBadge}
+            </span>
+          )}
+        </div>
+
+        <div className="px-2.5 pt-2">
+          <p className="truncate text-xs font-semibold text-white">{title}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between gap-1.5 px-2.5 pt-1.5 pb-2.5">
+        <span className="truncate text-xs font-semibold text-[#d4af37]">
+          {priceText}
+        </span>
+
+        {onSelectDish && (
+          <button
+            type="button"
+            disabled={!canOrder}
+            onClick={() => canOrder && onSelectDish(dish)}
+            className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold transition-transform active:scale-95 ${
+              dish.soldOut
+                ? "cursor-not-allowed bg-neutral-800 text-neutral-500"
+                : "bg-gradient-to-r from-[#d4af37] to-[#f0d36a] text-black"
+            }`}
+          >
+            {dish.soldOut ? t.soldOut : t.orderNow}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function TodaySpecialSection({
   dishes,
   lang = "en",
@@ -93,76 +186,15 @@ export function TodaySpecialSection({
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        {list.map((dish) => {
-          const title = safeText(dish.name, lang, t.fallbackDish);
-          const priceText = formatPrice(dish.price);
-          const canOrder = Boolean(onSelectDish && !dish.soldOut);
-          const d = dish as HomeDishItem & { image?: string; photoUrl?: string };
-          const imageSrc = d.imageUrl || d.image || d.photoUrl || "";
-      
-          return (
-            <div
-              key={dish.id}
-              className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#d4af37]/25 bg-[#121212]"
-            >
-              <div>
-                <div className="relative h-32 w-full bg-[#1b1b1b]">
-                                  {imageSrc ? (
-                    <img
-                      src={imageSrc}
-                      alt={title}
-                      className="h-full w-full object-cover"
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                      }}
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-xs text-neutral-500">
-                      AREA 21
-                    </div>
-                  )}
- 
-                  {dish.soldOut ? (
-                    <span className="absolute top-2 right-2 rounded bg-red-600/90 px-2 py-0.5 text-[10px] font-bold text-white">
-                      {t.soldOut}
-                    </span>
-                  ) : (
-                    <span className="absolute top-2 left-2 rounded bg-[#b8860b]/90 px-2 py-0.5 text-[10px] font-semibold text-white">
-                      {t.specialBadge}
-                    </span>
-                  )}
-                </div>
-
-                <div className="px-2.5 pt-2">
-                  <p className="truncate text-xs font-semibold text-white">
-                    {title}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-1.5 px-2.5 pt-1.5 pb-2.5">
-                <span className="truncate text-xs font-semibold text-[#d4af37]">
-                  {priceText}
-                </span>
-
-                {onSelectDish && (
-                  <button
-                    type="button"
-                    disabled={!canOrder}
-                    onClick={() => canOrder && onSelectDish(dish)}
-                    className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold transition-transform active:scale-95 ${
-                      dish.soldOut
-                        ? "cursor-not-allowed bg-neutral-800 text-neutral-500"
-                        : "bg-gradient-to-r from-[#d4af37] to-[#f0d36a] text-black"
-                    }`}
-                  >
-                    {dish.soldOut ? t.soldOut : t.orderNow}
-                  </button>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        {list.map((dish) => (
+          <SpecialDishCard
+            key={dish.id}
+            dish={dish}
+            lang={lang}
+            t={t}
+            onSelectDish={onSelectDish}
+          />
+        ))}
       </div>
     </section>
   );
